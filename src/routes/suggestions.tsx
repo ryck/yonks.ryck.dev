@@ -5,10 +5,10 @@ import { SiteShell } from "@/components/site-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { SUGGESTIONS } from "@/data/suggestions"
-import { jsonLd, seo } from "@/lib/seo"
+import { jsonLd, pageTitle, seo } from "@/lib/seo"
 import { site } from "@/lib/site"
 
-const TITLE = "Suggestions — yonks"
+const TITLE = pageTitle("Suggestions")
 const DESCRIPTION =
   "Christmas, Easter, the Moon landing, Y2038 and more: dates worth counting to or from, added in one tap."
 

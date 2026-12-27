@@ -1,7 +1,14 @@
 import { site } from "./site"
 
-/** The site's own line, for the home page and anywhere that has none. */
-export const SITE_TITLE = "yonks — count the days since and until"
+export const TAGLINE = "Count the moments that count"
+
+/** The site's own title, for the home page and anywhere that has none. */
+export const SITE_TITLE = `yonks - ${TAGLINE}`
+
+/** A page's title: "yonks - Suggestions - Count the moments that count". */
+export function pageTitle(page: string): string {
+  return `yonks - ${page} - ${TAGLINE}`
+}
 export const SITE_DESCRIPTION =
   "A day counter and countdown for the web: add events with an emoji and a colour, and see how long since or until each one. Kept in your browser, and nowhere else."
 
