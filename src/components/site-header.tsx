@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
 import { GithubIcon } from "./github-icon"
-import { navLink } from "@/lib/link"
 import { site } from "@/lib/site"
 import { ThemeToggle } from "./theme-toggle"
 import { Wordmark } from "./wordmark"
@@ -25,14 +24,6 @@ export function SiteHeader() {
           render a Button as an anchor.
         */}
         <nav className="flex items-center gap-3 font-mono text-xs text-muted-foreground max-[359px]:gap-1.5 sm:gap-6 sm:text-sm">
-          <a
-            href={site.app}
-            target="_blank"
-            rel="noreferrer"
-            className={navLink}
-          >
-            The app
-          </a>
           <a
             href={site.github}
             target="_blank"

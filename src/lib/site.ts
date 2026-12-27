@@ -6,5 +6,4 @@ export const site = {
   nameAccent: "ks",
   url: "https://yonks.ryck.dev",
   github: "https://github.com/ryck/yonks.ryck.dev",
-  app: "https://yonks.app",
 } as const

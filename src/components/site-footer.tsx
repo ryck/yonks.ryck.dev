@@ -7,8 +7,7 @@ import { textLink } from "@/lib/link"
  * them here would just be a second nav.
  */
 const LINKS = [
-  { href: "https://yonks.app", label: "Yonks" },
-  { href: "https://frimousse.liveblocks.app", label: "Frimousse" },
+  { href: "https://reui.io", label: "reUI" },
   { href: "https://lucide.dev", label: "Lucide" },
 ]
 
