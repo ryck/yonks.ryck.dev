@@ -20,7 +20,11 @@
     {
       // Written by the shadcn CLI and reinstated verbatim on every
       // `shadcn add`, so any fix here is undone at the next update.
-      "files": ["src/components/ui/**", "src/lib/utils.ts"],
+      "files": [
+        "src/components/ui/**",
+        "src/components/reui/**",
+        "src/lib/utils.ts"
+      ],
       "rules": {
         "react/jsx-no-constructed-context-values": "off",
         // item.tsx's ItemGroup is a <div role="list"> by design: it takes any
@@ -31,7 +35,15 @@
         "jsx-a11y/label-has-associated-control": "off",
         // calendar.tsx passes react-day-picker its slot components inline.
         "eslint/no-shadow": "off",
-        "react/no-unstable-nested-components": "off"
+        "react/no-unstable-nested-components": "off",
+        // reui/emoji-picker.tsx is a full ARIA combobox/listbox widget with its
+        // own keyboard handling, so the roles are deliberate.
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/interactive-supports-focus": "off",
+        // input-group.tsx focuses its input when the group is clicked.
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
+        "react/exhaustive-effect-dependencies": "off",
+        "unicorn/no-array-sort": "off"
       }
     }
   ],

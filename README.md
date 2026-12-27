@@ -7,7 +7,7 @@ A web version of [Yonks](https://yonks.app), the day counter: add events with an
 - One-tap suggestions: Christmas, New Year, Easter, the Moon landing and more.
 - Everything is kept in `sessionStorage`: it lasts as long as the tab, and nothing leaves the browser.
 
-Built like the other ryck.dev project sites ([dotfiles](https://dotfiles.ryck.dev), [trmnl-x](https://trmnl-x.ryck.dev)): TanStack Start prerendered to static HTML, Tailwind v4 and shadcn/ui (`base-nova`), deployed on Vercel. The emoji picker is [Frimousse](https://frimousse.liveblocks.app).
+Built like the other ryck.dev project sites ([dotfiles](https://dotfiles.ryck.dev), [trmnl-x](https://trmnl-x.ryck.dev)): TanStack Start prerendered to static HTML, Tailwind v4 and shadcn/ui (`base-nova`), deployed on Vercel. The emoji picker is [reUI](https://reui.io)'s `c-emoji-picker-1`.
 
 ## Development
 

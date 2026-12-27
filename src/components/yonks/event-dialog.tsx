@@ -1,6 +1,7 @@
 import { CalendarIcon, CheckIcon } from "lucide-react"
 import { useId, useState } from "react"
 
+import { EmojiPicker } from "@/components/reui/emoji-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import {
@@ -11,12 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  EmojiPicker,
-  EmojiPickerContent,
-  EmojiPickerFooter,
-  EmojiPickerSearch,
-} from "@/components/ui/emoji-picker"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -113,7 +108,6 @@ function EventForm({
   const ids = useId()
 
   const [emoji, setEmoji] = useState(start.emoji)
-  const [emojiOpen, setEmojiOpen] = useState(false)
   const [title, setTitle] = useState(start.title)
   const [day, setDay] = useState<Date | undefined>(startDate)
   const [dayOpen, setDayOpen] = useState(false)
@@ -161,33 +155,17 @@ function EventForm({
       <div className="grid grid-cols-[auto_1fr] gap-3">
         <div className="grid gap-2">
           <Label htmlFor={`${ids}-emoji`}>Icon</Label>
-          <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
-            <PopoverTrigger
-              id={`${ids}-emoji`}
-              render={
-                <Button
-                  variant="outline"
-                  className="size-9 text-xl"
-                  aria-label={`Icon: ${emoji}. Change`}
-                />
-              }
-            >
-              {emoji}
-            </PopoverTrigger>
-            <PopoverContent className="w-fit p-0" align="start">
-              <EmojiPicker
-                className="h-80"
-                onEmojiSelect={(selected) => {
-                  setEmoji(selected.emoji)
-                  setEmojiOpen(false)
-                }}
-              >
-                <EmojiPickerSearch />
-                <EmojiPickerContent />
-                <EmojiPickerFooter />
-              </EmojiPicker>
-            </PopoverContent>
-          </Popover>
+          <EmojiPicker
+            id={`${ids}-emoji`}
+            value={emoji}
+            onValueChange={(value) => {
+              if (value) setEmoji(value)
+            }}
+            // In memory: nothing beyond the events goes into storage.
+            recentStorageKey={null}
+            skinToneStorageKey={null}
+            className="size-9 text-xl"
+          />
         </div>
 
         <div className="grid gap-2">
