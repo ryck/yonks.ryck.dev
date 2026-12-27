@@ -59,7 +59,7 @@ export function Suggestions({
                     event={toDraft(s, now)}
                     now={now}
                     onAdd={() => onAdd(s)}
-                    className="h-full"
+                    className="h-[100%]"
                   />
                 </CardItem>
               ))}

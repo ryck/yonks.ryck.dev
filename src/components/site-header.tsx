@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router"
 
+import { site } from "@/lib/site"
+
 import { ThemeToggle } from "./theme-toggle"
 import { Wordmark } from "./wordmark"
 
@@ -11,9 +13,16 @@ export function SiteHeader() {
     // transparent bar would leave the nav unreadable.
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/65">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link to="/" className="flex items-center text-sm text-foreground">
-          <Wordmark />
-        </Link>
+        {/* An h-app, for microformats: the site's name, address and logo. */}
+        <div className="h-app">
+          <Link
+            to="/"
+            className="u-url p-name flex items-center text-sm text-foreground"
+          >
+            <Wordmark />
+          </Link>
+          <data className="u-logo" value={`${site.url}/favicon.svg`} />
+        </div>
 
         {/*
           Text links rather than ghost buttons, styled as on ryck.dev: these

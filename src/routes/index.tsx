@@ -53,6 +53,9 @@ function Home() {
     [events, now]
   )
 
+  const firstVisit = !sorted || sorted.length === 0
+  const beforeRead = sorted ? undefined : "[[data-has-events]_&]:hidden"
+
   function openNew() {
     setEditing(undefined)
     setDialogOpen(true)
@@ -62,12 +65,14 @@ function Home() {
     <SiteShell>
       <main className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
         {/*
-          The introduction is for a first visit only: once there is an event,
-          the events are the page. Shown only once storage has been read, so it
-          never flashes up and away for someone with events.
+          The introduction and the suggestions are for a first visit: once
+          there is an event, the events are the page. They are prerendered,
+          for crawlers, and until storage has been read they hide under
+          `data-has-events` (hasEventsScript), so they never flash up and away
+          for someone with events.
         */}
-        {sorted && sorted.length === 0 ? (
-          <div>
+        {firstVisit ? (
+          <div className={beforeRead}>
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
               Since and until.
             </h1>
@@ -99,10 +104,9 @@ function Home() {
           </div>
         )}
 
-        {/* Nothing until storage has been read, so the empty state never flashes. */}
-        {sorted && sorted.length === 0 && (
+        {firstVisit && (
           <SuggestionsCard
-            className="mt-10"
+            className={cn("mt-10", beforeRead)}
             title="Nothing counted yet"
             description="Start from a suggestion, or add your own."
             action={
@@ -161,7 +165,7 @@ function EventList({
             <EventCard
               event={event}
               now={now}
-              className="h-full"
+              className="h-[100%]"
               onEdit={() => onEdit(event)}
               onDelete={() => removeEvent(event.id)}
             />

@@ -135,13 +135,25 @@ export function EventCard({
         <span className="justify-self-center">
           {c && <DirectionBadge direction={c.direction} />}
         </span>
-        <h3 className="truncate text-lg font-medium text-white/85">{title}</h3>
+        <h3 className="p-name truncate text-lg font-medium text-white/85">
+          {title}
+        </h3>
+        {/* For microformats (h-event) and screen readers: the date, and the
+            notes, which otherwise show only in the menu. */}
+        {valid && (
+          <time className="dt-start sr-only" dateTime={date.toISOString()}>
+            {formatDate(date)}
+          </time>
+        )}
+        {event.notes && (
+          <span className="p-description sr-only">{event.notes}</span>
+        )}
       </div>
     </>
   )
 
   const surface = cn(
-    "relative flex items-center gap-4 overflow-hidden rounded-2xl p-4 text-left text-white shadow-sm ring-1 ring-black/5",
+    "h-event relative flex items-center gap-4 overflow-hidden rounded-2xl p-4 text-left text-white shadow-sm ring-1 ring-black/5",
     className
   )
   const style = { backgroundImage: gradient(event.color) }
