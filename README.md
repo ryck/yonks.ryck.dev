@@ -22,10 +22,18 @@ The dev URL comes from [portless](https://portless.sh). `PORTLESS=0 pnpm dev` sk
 
 Checks (also run in CI): `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`.
 
+## Share images
+
+`public/og.gif` (and `og.mp4` beside it, for Telegram) shows three event cards counting up; `og.png` is its still. They and the PNG icons are rendered from `scripts/og-image.html` by `scripts/images.mjs` (needs Playwright's Chromium and ffmpeg). Re-run after changing the card design or the mark:
+
+```sh
+pnpm build && pnpm images
+```
+
 ## Where things are
 
 - `src/lib/duration.ts`: the counting, calendar-correct for months and years.
-- `src/lib/store.ts`: the `sessionStorage` store; `src/lib/events.ts` the event type and its validation.
+- `src/lib/store.ts`: the `localStorage` store, synced across tabs; `src/lib/events.ts` the event type and its validation.
 - `src/lib/colors.ts`: the card gradients.
 - `src/data/suggestions.ts`: the suggested events, with dates worked out from today.
 - `src/components/yonks/`: the card, the add/edit dialog (with its live preview) and the suggestions.

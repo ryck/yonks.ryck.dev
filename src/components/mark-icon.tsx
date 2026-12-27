@@ -1,8 +1,9 @@
 import type { SVGProps } from "react"
 
 /**
- * The project mark: a calendar page with an amber day.
- * Kept in sync with `public/favicon.svg`.
+ * The project mark: the family's rounded frame, with now (the amber dot)
+ * between since and until. Kept in sync with `public/favicon.svg` and
+ * `scripts/og-image.html`.
  */
 export function MarkIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -14,13 +15,11 @@ export function MarkIcon(props: SVGProps<SVGSVGElement>) {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <rect x="8" y="12" width="48" height="44" rx="8" />
-        <path d="M8 26 H56" />
-        <path d="M22 6 V16" />
-        <path d="M42 6 V16" />
+        <rect x="6" y="10" width="52" height="44" rx="10" />
+        <path d="M22 26 L16 32 L22 38" />
+        <path d="M42 26 L48 32 L42 38" />
       </g>
-      {/* The day carries the accent. */}
-      <rect x="34" y="34" width="12" height="12" rx="3" fill="var(--primary)" />
+      <circle cx="32" cy="32" r="5.5" fill="var(--primary)" />
     </svg>
   )
 }

@@ -1,0 +1,241 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("FONT_INTER") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "JetBrainsMono";
+        src: url("FONT_MONO") format("woff2");
+        font-weight: 100 900;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1200px;
+        height: 630px;
+        background: #0a0a0a;
+        font-family: Inter, system-ui, sans-serif;
+        color: #fafafa;
+        overflow: hidden;
+        position: relative;
+      }
+      .copy {
+        position: absolute;
+        left: 64px;
+        top: 0;
+        bottom: 0;
+        width: 470px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .eyebrow {
+        font-family: JetBrainsMono, monospace;
+        font-size: 17px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #d08700;
+      }
+      h1 {
+        margin-top: 22px;
+        font-size: 52px;
+        line-height: 1.1;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+      h1 span {
+        color: #d08700;
+      }
+      .url {
+        margin-top: 40px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: JetBrainsMono, monospace;
+        font-size: 23px;
+        color: #a1a1a1;
+      }
+      .url b {
+        color: #d08700;
+        font-weight: inherit;
+      }
+      /* The cards, as on the site: src/components/yonks/event-card.tsx */
+      .cards {
+        position: absolute;
+        left: 600px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 536px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        padding: 26px 30px;
+        color: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 0.1);
+        filter: blur(40px);
+      }
+      .card {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .emoji {
+        font-size: 68px;
+        line-height: 1;
+      }
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .value {
+        font-size: 44px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .value.combined {
+        font-size: 30px;
+      }
+      .value small {
+        margin-left: 8px;
+        font-size: 24px;
+        font-weight: 500;
+        color: rgb(255 255 255 / 0.85);
+      }
+      .badge {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.2);
+        font-family: JetBrainsMono, monospace;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .title {
+        margin-top: 8px;
+        font-size: 21px;
+        font-weight: 500;
+        color: rgb(255 255 255 / 0.85);
+      }
+      .coral {
+        background: linear-gradient(
+          135deg,
+          oklch(0.58 0.2 25),
+          oklch(0.5 0.19 5)
+        );
+      }
+      .sky {
+        background: linear-gradient(
+          135deg,
+          oklch(0.56 0.14 235),
+          oklch(0.47 0.17 260)
+        );
+      }
+      .slate {
+        background: linear-gradient(
+          135deg,
+          oklch(0.48 0.03 255),
+          oklch(0.36 0.03 265)
+        );
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <div class="eyebrow">day counter · countdown</div>
+      <h1>How long since, <span>how long until.</span></h1>
+      <div class="url">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <g
+            stroke="#fafafa"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="6" y="10" width="52" height="44" rx="10" />
+            <path d="M22 26 L16 32 L22 38" />
+            <path d="M42 26 L48 32 L42 38" />
+          </g>
+          <circle cx="32" cy="32" r="5.5" fill="#d08700" />
+        </svg>
+        <span>yon<b>ks</b>.ryck.dev</span>
+      </div>
+    </div>
+
+    <!-- images.mjs calls setProgress() frame by frame to count the values up -->
+    <div class="cards">
+      <div class="card coral">
+        <span class="emoji">🎄</span>
+        <div>
+          <div class="line">
+            <div class="value">
+              <span data-to="362">362</span><small>days</small>
+            </div>
+            <div class="badge">until →</div>
+          </div>
+          <div class="title">Christmas</div>
+        </div>
+      </div>
+      <div class="card sky">
+        <span class="emoji">🏖️</span>
+        <div>
+          <div class="line">
+            <div class="value">
+              <span data-to="28">28</span><small>weeks</small>
+            </div>
+            <div class="badge">until →</div>
+          </div>
+          <div class="title">Summer holiday</div>
+        </div>
+      </div>
+      <div class="card slate">
+        <span class="emoji">🌕</span>
+        <div>
+          <div class="line">
+            <div class="value combined">
+              <span data-to="57">57</span> years,
+              <span data-to="5">5</span> months
+            </div>
+            <div class="badge">← since</div>
+          </div>
+          <div class="title">Moon landing</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /** 0 → 1: every value eases up from zero to its final figure. */
+      window.setProgress = (t) => {
+        const eased = 1 - Math.pow(1 - t, 3)
+        for (const el of document.querySelectorAll("[data-to]")) {
+          el.textContent = String(Math.round(Number(el.dataset.to) * eased))
+        }
+      }
+    </script>
+  </body>
+</html>

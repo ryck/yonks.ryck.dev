@@ -13,6 +13,7 @@
     "dev": "portless run --name yonks vite dev",
     "build": "vite build",
     "preview": "vite preview",
+    "images": "node scripts/images.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
