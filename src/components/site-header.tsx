@@ -1,5 +1,10 @@
 import { Link } from "@tanstack/react-router"
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { site } from "@/lib/site"
 
 import { ThemeToggle } from "./theme-toggle"
@@ -15,12 +20,26 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
         {/* An h-app, for microformats: the site's name, address and logo. */}
         <div className="h-app">
-          <Link
-            to="/"
-            className="u-url p-name flex items-center text-sm text-foreground"
-          >
-            <Wordmark />
-          </Link>
+          {/* The word, defined, for anyone who hasn't heard it. */}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  to="/"
+                  className="u-url p-name flex items-center text-sm text-foreground"
+                />
+              }
+            >
+              <Wordmark />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="start" className="block">
+              <span className="font-mono font-semibold">yonks</span>{" "}
+              <span className="opacity-70">/jɒŋks/ · informal, British</span>
+              <span className="mt-1 block">
+                A very long time: “I haven’t seen them for yonks.”
+              </span>
+            </TooltipContent>
+          </Tooltip>
           <data className="u-logo" value={`${site.url}/favicon.svg`} />
         </div>
 
