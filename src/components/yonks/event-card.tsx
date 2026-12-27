@@ -91,39 +91,35 @@ export function EventCard({
         aria-hidden
         className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-white/10 blur-2xl"
       />
-      {/* The emoji with the since/until badge under it, which keeps the count
-          and the title to two lines. */}
-      <div className="relative flex shrink-0 flex-col items-center gap-2">
-        <span aria-hidden className="text-5xl leading-none">
+      {/* Two rows: the emoji beside the count, and the since/until badge
+          beside the title, so the badge lines up with the title. */}
+      <div className="relative grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
+        <span aria-hidden className="justify-self-center text-5xl leading-none">
           {event.emoji}
         </span>
-        {c && <DirectionBadge direction={c.direction} />}
-      </div>
-      <div className="relative min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {c ? (
-            <p
-              // One size for every count, so cards look alike and nothing
-              // shifts as a count grows or the unit changes.
-              className="flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
-            >
-              {c.parts.map((p) => (
-                <span key={p.unit} className="whitespace-nowrap">
-                  {p.n}{" "}
-                  {/* Units in proportion to the figure, whatever its size. */}
-                  <span className="text-[0.6em] font-medium text-white/85">
-                    {p.unit}
-                  </span>
+        {c ? (
+          <p
+            // One size for every count, so cards look alike and nothing
+            // shifts as a count grows or the unit changes.
+            className="flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
+          >
+            {c.parts.map((p) => (
+              <span key={p.unit} className="whitespace-nowrap">
+                {p.n}{" "}
+                {/* Units in proportion to the figure, whatever its size. */}
+                <span className="text-[0.6em] font-medium text-white/85">
+                  {p.unit}
                 </span>
-              ))}
-            </p>
-          ) : (
-            <p className="text-lg font-semibold text-white/85">Pick a date</p>
-          )}
-        </div>
-        <h3 className="mt-1 truncate text-lg font-medium text-white/85">
-          {title}
-        </h3>
+              </span>
+            ))}
+          </p>
+        ) : (
+          <p className="text-lg font-semibold text-white/85">Pick a date</p>
+        )}
+        <span className="justify-self-center">
+          {c && <DirectionBadge direction={c.direction} />}
+        </span>
+        <h3 className="truncate text-lg font-medium text-white/85">{title}</h3>
       </div>
     </>
   )
