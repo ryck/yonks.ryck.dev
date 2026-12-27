@@ -31,6 +31,8 @@ export default defineConfig({
         plugins: [
           storybookTest({
             configDir: fileURLToPath(new URL(".storybook", import.meta.url)),
+            // `pnpm storybook`'s port, for the failure links
+            storybookUrl: "http://localhost:6007",
           }),
         ],
         test: {

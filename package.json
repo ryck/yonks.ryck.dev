@@ -21,7 +21,7 @@
     "format:check": "oxfmt --check",
     "test": "vitest run --project 'Pacific/Auckland' --project 'America/Los_Angeles'",
     "test:stories": "vitest run --project storybook",
-    "storybook": "storybook dev -p 6006",
+    "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
