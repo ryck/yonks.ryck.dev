@@ -23,12 +23,26 @@ export function Suggestions({
   const reveal = useCardReveal(available.map((s) => s.id))
   if (available.length === 0) return null
 
-  const groups = (["Upcoming", "Since"] as const)
-    .map((group) => ({
-      group,
-      items: available.filter((s) => s.group === group),
-    }))
-    .filter((g) => g.items.length > 0)
+  // Grouped by whether the date is still to come, and sorted as the events
+  // are: what comes soonest first, then what happened most recently.
+  const dated = available.map((s) => ({ s, at: s.date(now).getTime() }))
+  const t = now.getTime()
+  const groups = [
+    {
+      group: "Upcoming",
+      items: dated
+        .filter((d) => d.at > t)
+        .toSorted((a, b) => a.at - b.at)
+        .map((d) => d.s),
+    },
+    {
+      group: "Since",
+      items: dated
+        .filter((d) => d.at <= t)
+        .toSorted((a, b) => b.at - a.at)
+        .map((d) => d.s),
+    },
+  ].filter((g) => g.items.length > 0)
 
   return (
     <div className="grid gap-6">

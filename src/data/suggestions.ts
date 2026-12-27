@@ -7,8 +7,11 @@ export type Suggestion = {
   title: string
   unit: Unit
   color: ColorKey
-  group: "Upcoming" | "Since"
-  /** The date, worked out from `now` for the ones that come round every year. */
+  /**
+   * The date, worked out from `now` for the ones that come round. Whether it is
+   * still to come, not a field, decides the group it shows in, so a fixed date
+   * moves from "Upcoming" to "Since" once it has passed.
+   */
   date: (now: Date) => Date
 }
 
@@ -41,9 +44,47 @@ export function easter(year: number): Date {
   return new Date(year, month - 1, day)
 }
 
-function nextEaster(now: Date): Date {
-  const thisYear = easter(now.getFullYear())
-  return thisYear > now ? thisYear : easter(now.getFullYear() + 1)
+/** The next day that falls `offset` days from Easter Sunday. */
+function nextFromEaster(offset: number) {
+  return (now: Date) => {
+    for (let year = now.getFullYear(); ; year++) {
+      const e = easter(year)
+      const date = new Date(year, e.getMonth(), e.getDate() + offset)
+      if (date > now) return date
+    }
+  }
+}
+
+/** The next Friday the 13th, at local midnight. */
+export function nextFriday13(now: Date): Date {
+  for (let i = 0; ; i++) {
+    const date = new Date(now.getFullYear(), now.getMonth() + i, 13)
+    if (date > now && date.getDay() === 5) return date
+  }
+}
+
+/** The next Saturday, at local midnight. */
+function nextWeekend(now: Date): Date {
+  const days = (6 - now.getDay() + 7) % 7 || 7
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)
+}
+
+/** The next 29 February. */
+export function nextLeapDay(now: Date): Date {
+  for (let year = now.getFullYear(); ; year++) {
+    const date = new Date(year, 1, 29)
+    if (date.getMonth() === 1 && date > now) return date
+  }
+}
+
+/**
+ * The next full moon, counted in mean lunar months from a known one. The real
+ * moon runs up to about 14 hours either side; the day is close enough.
+ */
+export function nextFullMoon(now: Date): Date {
+  const known = Date.UTC(2000, 0, 21, 4, 40)
+  const month = 29.530_588_853 * 86_400_000
+  return new Date(known + Math.ceil((now.getTime() - known) / month) * month)
 }
 
 function fixed(iso: string) {
@@ -57,7 +98,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Christmas",
     unit: "days",
     color: "coral",
-    group: "Upcoming",
     date: nextAnnual(12, 25),
   },
   {
@@ -66,7 +106,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "New Year",
     unit: "combined",
     color: "indigo",
-    group: "Upcoming",
     date: nextAnnual(1, 1),
   },
   {
@@ -75,7 +114,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Valentine’s Day",
     unit: "days",
     color: "pink",
-    group: "Upcoming",
     date: nextAnnual(2, 14),
   },
   {
@@ -84,8 +122,7 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Easter",
     unit: "days",
     color: "lime",
-    group: "Upcoming",
-    date: nextEaster,
+    date: nextFromEaster(0),
   },
   {
     id: "summer",
@@ -93,7 +130,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Summer solstice",
     unit: "weeks",
     color: "amber",
-    group: "Upcoming",
     date: nextAnnual(6, 21),
   },
   {
@@ -102,7 +138,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Halloween",
     unit: "days",
     color: "amber",
-    group: "Upcoming",
     date: nextAnnual(10, 31),
   },
   {
@@ -111,8 +146,95 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Bonfire Night",
     unit: "days",
     color: "violet",
-    group: "Upcoming",
     date: nextAnnual(11, 5),
+  },
+  {
+    id: "weekend",
+    emoji: "🛋️",
+    title: "The weekend",
+    unit: "hours",
+    color: "teal",
+    date: nextWeekend,
+  },
+  {
+    id: "full-moon",
+    emoji: "🌝",
+    title: "Next full moon",
+    unit: "days",
+    color: "indigo",
+    date: nextFullMoon,
+  },
+  {
+    id: "friday-13",
+    emoji: "🐈‍⬛",
+    title: "Friday the 13th",
+    unit: "days",
+    color: "slate",
+    date: nextFriday13,
+  },
+  {
+    id: "pancake",
+    emoji: "🥞",
+    title: "Pancake Day",
+    unit: "days",
+    color: "amber",
+    date: nextFromEaster(-47),
+  },
+  {
+    id: "april-fools",
+    emoji: "🃏",
+    title: "April Fools’ Day",
+    unit: "days",
+    color: "lime",
+    date: nextAnnual(4, 1),
+  },
+  {
+    id: "winter",
+    emoji: "❄️",
+    title: "Winter solstice",
+    unit: "weeks",
+    color: "sky",
+    date: nextAnnual(12, 21),
+  },
+  {
+    id: "leap-day",
+    emoji: "🐸",
+    title: "Leap day",
+    unit: "combined",
+    color: "lime",
+    date: nextLeapDay,
+  },
+  {
+    id: "eclipse-2027",
+    emoji: "🌘",
+    title: "Total solar eclipse",
+    unit: "days",
+    color: "slate",
+    date: fixed("2027-08-02T10:07:00Z"),
+  },
+  {
+    id: "olympics-2028",
+    emoji: "🏅",
+    title: "LA 2028 Olympics",
+    unit: "weeks",
+    color: "coral",
+    date: fixed("2028-07-14T19:00:00-07:00"),
+  },
+  {
+    id: "y2038",
+    emoji: "👾",
+    title: "The Year 2038 problem",
+    unit: "combined",
+    color: "violet",
+    date: fixed("2038-01-19T03:14:08Z"),
+  },
+  {
+    id: "halley",
+    emoji: "☄️",
+    title: "Halley’s Comet returns",
+    unit: "years",
+    color: "indigo",
+    date: fixed("2061-07-28T00:00:00Z"),
   },
   {
     id: "year-start",
@@ -120,7 +242,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Start of the year",
     unit: "days",
     color: "slate",
-    group: "Since",
     date: (now) => new Date(now.getFullYear(), 0, 1),
   },
   {
@@ -129,7 +250,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Moon landing",
     unit: "combined",
     color: "slate",
-    group: "Since",
     date: fixed("1969-07-20T20:17:00Z"),
   },
   {
@@ -138,7 +258,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "The Web went public",
     unit: "days",
     color: "sky",
-    group: "Since",
     date: fixed("1991-08-06T12:00:00Z"),
   },
   {
@@ -147,7 +266,6 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "The first iPhone",
     unit: "years",
     color: "teal",
-    group: "Since",
     date: fixed("2007-06-29T18:00:00-07:00"),
   },
   {
@@ -156,8 +274,71 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "The new millennium",
     unit: "weeks",
     color: "violet",
-    group: "Since",
     date: fixed("2000-01-01T00:00:00"),
+  },
+  {
+    id: "flight",
+    emoji: "🛩️",
+    title: "The first powered flight",
+    unit: "years",
+    color: "amber",
+    date: fixed("1903-12-17T10:35:00-05:00"),
+  },
+  {
+    id: "sputnik",
+    emoji: "🛰️",
+    title: "Sputnik",
+    unit: "combined",
+    color: "coral",
+    date: fixed("1957-10-04T19:28:34Z"),
+  },
+  {
+    id: "unix",
+    emoji: "⌨️",
+    title: "The Unix epoch",
+    unit: "days",
+    color: "teal",
+    date: fixed("1970-01-01T00:00:00Z"),
+  },
+  {
+    id: "berlin-wall",
+    emoji: "🧱",
+    title: "The Berlin Wall fell",
+    unit: "combined",
+    color: "slate",
+    date: fixed("1989-11-09T00:00:00+01:00"),
+  },
+  {
+    id: "wikipedia",
+    emoji: "📚",
+    title: "Wikipedia",
+    unit: "days",
+    color: "slate",
+    date: fixed("2001-01-15T00:00:00Z"),
+  },
+  {
+    id: "bitcoin",
+    emoji: "🪙",
+    title: "Bitcoin’s first block",
+    unit: "days",
+    color: "amber",
+    date: fixed("2009-01-03T18:15:05Z"),
+  },
+  {
+    id: "pluto",
+    emoji: "🪐",
+    title: "New Horizons passed Pluto",
+    unit: "weeks",
+    color: "sky",
+    date: fixed("2015-07-14T11:49:57Z"),
+  },
+  {
+    id: "black-hole",
+    emoji: "🕳️",
+    title: "The first photo of a black hole",
+    unit: "days",
+    color: "violet",
+    date: fixed("2019-04-10T13:00:00Z"),
   },
 ]
 
