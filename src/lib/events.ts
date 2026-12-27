@@ -12,6 +12,16 @@ export const UNITS = [
 
 export type Unit = (typeof UNITS)[number]
 
+export const UNIT_LABELS: Record<Unit, string> = {
+  minutes: "Minutes",
+  hours: "Hours",
+  days: "Days",
+  weeks: "Weeks",
+  months: "Months",
+  years: "Years",
+  combined: "Combined",
+}
+
 export type YonkEvent = {
   id: string
   emoji: string

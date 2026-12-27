@@ -58,20 +58,10 @@ import {
   gradient,
   isCustomColor,
 } from "@/lib/colors"
-import { type EventDraft, UNITS, type Unit } from "@/lib/events"
+import { type EventDraft, UNITS, UNIT_LABELS, type Unit } from "@/lib/events"
 import { cn } from "cn"
 
 import { EventCard } from "./event-card"
-
-const UNIT_LABELS: Record<Unit, string> = {
-  minutes: "Minutes",
-  hours: "Hours",
-  days: "Days",
-  weeks: "Weeks",
-  months: "Months",
-  years: "Years",
-  combined: "Combined",
-}
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",

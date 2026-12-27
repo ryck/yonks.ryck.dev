@@ -16,6 +16,11 @@ import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -23,8 +28,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
-import { count } from "@/lib/duration"
-import type { EventDraft } from "@/lib/events"
+import { type Count, count } from "@/lib/duration"
+import { type EventDraft, UNITS } from "@/lib/events"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
 import { shareUrl } from "@/lib/share"
@@ -67,6 +72,16 @@ function DirectionBadge({ direction }: { direction: "since" | "until" }) {
       )}
     </Badge>
   )
+}
+
+/** One size for every count, so cards look alike and nothing shifts as a
+    count grows or the unit changes. */
+const COUNT_CLASS =
+  "flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
+
+/** A count in words: "1,486,080 minutes", "2 years, 3 months, 5 days". */
+function spell(c: Count): string {
+  return c.parts.map((p) => `${p.n} ${p.unit}`).join(", ")
 }
 
 /** Saves the event as an .ics file, for a calendar app. */
@@ -115,6 +130,41 @@ export function EventCard({
   const c = valid ? count(date, now, event.unit) : null
   const title = event.title || "Untitled"
 
+  // Saved events (those with a menu) explain their count in other units.
+  const saved = Boolean(onEdit || onDelete)
+  // The same span in each other unit, leaving out any that comes to 0.
+  const others =
+    saved && c
+      ? UNITS.filter((u) => u !== event.unit)
+          .map((u) => ({ unit: u, parts: count(date, now, u).parts }))
+          .filter(({ parts }) => parts.some((p) => p.n !== "0"))
+      : []
+  const figure = c && (
+    <>
+      {c.parts.map((p) => (
+        <span key={p.unit} className="whitespace-nowrap">
+          {/* A figure that changes slides up to its new value. */}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={p.n}
+              className="inline-block"
+              initial={{ y: "0.4em", opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: "-0.4em", opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              {p.n}
+            </motion.span>
+          </AnimatePresence>{" "}
+          {/* Units in proportion to the figure, whatever its size. */}
+          <span className="text-[0.6em] font-medium text-white/85">
+            {p.unit}
+          </span>
+        </span>
+      ))}
+    </>
+  )
+
   const body = (
     <>
       {/* A soft sheen, so the gradient reads as a surface rather than flat paint. */}
@@ -128,34 +178,47 @@ export function EventCard({
         <span aria-hidden className="justify-self-center text-5xl leading-none">
           {event.emoji}
         </span>
-        {c ? (
-          <p
-            // One size for every count, so cards look alike and nothing
-            // shifts as a count grows or the unit changes.
-            className="flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
-          >
-            {c.parts.map((p) => (
-              <span key={p.unit} className="whitespace-nowrap">
-                {/* A figure that changes slides up to its new value. */}
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={p.n}
-                    className="inline-block"
-                    initial={{ y: "0.4em", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: "-0.4em", opacity: 0 }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    {p.n}
-                  </motion.span>
-                </AnimatePresence>{" "}
-                {/* Units in proportion to the figure, whatever its size. */}
-                <span className="text-[0.6em] font-medium text-white/85">
-                  {p.unit}
-                </span>
-              </span>
-            ))}
-          </p>
+        {c && saved && others.length > 0 ? (
+          // A saved event's count opens the same span in every other unit:
+          // on hover, or a click or tap where there's no hover.
+          <Popover>
+            <PopoverTrigger
+              openOnHover
+              delay={200}
+              render={
+                <button
+                  type="button"
+                  aria-label={`${spell(c)}, in other units`}
+                  className={cn(
+                    COUNT_CLASS,
+                    "cursor-help justify-self-start rounded-md text-left focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+                  )}
+                />
+              }
+            >
+              {figure}
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-auto min-w-56 gap-1.5">
+              <p className="text-xs text-muted-foreground">
+                <span aria-hidden>{event.emoji}</span>{" "}
+                {c.direction === "since" ? "Since" : "Until"} {title}
+              </p>
+              <ul className="grid gap-1 tabular-nums">
+                {others.map(({ unit, parts }) => (
+                  <li key={unit} className="flex flex-wrap gap-x-1.5">
+                    {parts.map((p) => (
+                      <span key={p.unit} className="whitespace-nowrap">
+                        <span className="font-semibold">{p.n}</span>{" "}
+                        <span className="text-muted-foreground">{p.unit}</span>
+                      </span>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </PopoverContent>
+          </Popover>
+        ) : c ? (
+          <p className={COUNT_CLASS}>{figure}</p>
         ) : (
           <p className="text-lg font-semibold text-white/85">Pick a date</p>
         )}
