@@ -66,6 +66,45 @@ test.describe("keyboard", () => {
     ).toBeVisible()
   })
 
+  test("⌘K opens the commands, even while typing", async ({ page }) => {
+    await seed(page, NINE)
+    await page.keyboard.press("ControlOrMeta+k")
+    const palette = page.getByRole("dialog", { name: "Commands" })
+    await expect(palette).toBeVisible()
+    await page.keyboard.type("new")
+    await page.keyboard.press("Enter")
+    // The palette closes, and the action's dialog has the focus.
+    await expect(palette).toHaveCount(0)
+    const dialog = page.getByRole("dialog", { name: "New event" })
+    await expect(dialog).toBeVisible()
+    await expect
+      .poll(() => dialog.evaluate((el) => el.contains(document.activeElement)))
+      .toBe(true)
+    await page.keyboard.press("Escape")
+
+    // From the search box too, and to it.
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.type("search")
+    await page.keyboard.press("Enter")
+    await expect(
+      page.getByRole("searchbox", { name: "Search events" })
+    ).toBeFocused()
+    await page.keyboard.press("ControlOrMeta+k")
+    await expect(palette).toBeVisible()
+    await page.keyboard.press("ControlOrMeta+k")
+    await expect(palette).toHaveCount(0)
+  })
+
+  test("the commands toggle the theme", async ({ page }) => {
+    await page.goto("/")
+    const dark = () =>
+      page.evaluate(() => document.documentElement.classList.contains("dark"))
+    const before = await dark()
+    await page.keyboard.press("ControlOrMeta+k")
+    await page.getByRole("option", { name: "Toggle theme" }).click()
+    await expect.poll(dark).toBe(!before)
+  })
+
   test("/ searches, Esc clears", async ({ page }) => {
     await seed(page, NINE)
     await expect(page.locator("main li")).toHaveCount(9)

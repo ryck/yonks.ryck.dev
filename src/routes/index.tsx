@@ -8,6 +8,7 @@ import {
   SEARCH_FROM,
   searchEvents,
 } from "@/components/yonks/event-search"
+import { CommandPalette } from "@/components/yonks/command-palette"
 import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { ShortcutsDialog } from "@/components/yonks/shortcuts-dialog"
 import { EventCard } from "@/components/yonks/event-card"
@@ -95,6 +96,7 @@ function Home() {
   }
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [query, setQuery] = useState("")
   const searchRef = useRef<HTMLInputElement>(null)
   const searchable = (sorted?.length ?? 0) > SEARCH_FROM
@@ -107,6 +109,7 @@ function Home() {
     n: openNew,
     "/": () => searchRef.current?.focus(),
     "?": () => setShortcutsOpen(true),
+    "mod+k": () => setPaletteOpen((open) => !open),
   })
 
   return (
@@ -176,6 +179,14 @@ function Home() {
       </main>
 
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onNew={openNew}
+        onSearch={searchable ? () => searchRef.current?.focus() : undefined}
+        onShortcuts={() => setShortcutsOpen(true)}
+        canExport={(sorted?.length ?? 0) > 0}
+      />
 
       <Suspense fallback={null}>
         {/* A share link (#add=…) offers its event, until added or dismissed. */}

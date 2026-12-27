@@ -7,7 +7,11 @@ import {
 } from "@/components/ui/dialog"
 import { Kbd } from "@/components/ui/kbd"
 
+import { modKey } from "@/hooks/use-shortcuts"
+
+/** The keys; `mod+` shows as ⌘ or Ctrl. Rendered only once open, in the browser. */
 export const SHORTCUTS: { keys: string; what: string }[] = [
+  { keys: "mod+K", what: "Commands" },
   { keys: "N", what: "New event" },
   { keys: "/", what: "Search events" },
   { keys: "?", what: "Keyboard shortcuts" },
@@ -36,7 +40,7 @@ export function ShortcutsDialog({
             <div key={keys} className="col-span-2 grid grid-cols-subgrid">
               <dt>{what}</dt>
               <dd className="justify-self-end">
-                <Kbd>{keys}</Kbd>
+                <Kbd>{keys.replace("mod+", modKey())}</Kbd>
               </dd>
             </div>
           ))}

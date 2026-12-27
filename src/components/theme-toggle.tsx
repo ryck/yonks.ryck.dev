@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
  */
 export const themeScript = `(function(){try{var t=localStorage.getItem("theme");var d;if(t){d=t==="dark"}else if(matchMedia("(prefers-color-scheme: dark)").matches){d=true}else if(matchMedia("(prefers-color-scheme: light)").matches){d=false}else{d=true}document.documentElement.classList.toggle("dark",d)}catch(e){document.documentElement.classList.add("dark")}})()`
 
-function toggleTheme() {
+export function toggleTheme() {
   const next = !document.documentElement.classList.contains("dark")
   document.documentElement.classList.toggle("dark", next)
   try {
