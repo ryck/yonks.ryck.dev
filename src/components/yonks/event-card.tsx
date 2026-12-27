@@ -19,6 +19,8 @@ import { Fragment } from "react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
 import {
   Popover,
   PopoverContent,
@@ -35,7 +37,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
 import { type Count, count } from "@/lib/duration"
-import { type EventDraft, UNITS, occurrence, ordinal } from "@/lib/events"
+import {
+  type EventDraft,
+  UNITS,
+  occurrence,
+  ordinal,
+  toLocalIso,
+} from "@/lib/events"
+import { type Milestone, milestones } from "@/lib/milestones"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
 import { shareUrl } from "@/lib/share"
@@ -115,6 +124,33 @@ function addToCalendar(event: EventDraft & { id?: string }) {
   )
 }
 
+const milestoneNumber = new Intl.NumberFormat("en-GB")
+
+/** "1,500 days", "1 year". */
+function milestoneText(m: Milestone): string {
+  const unit = m.n === 1 ? m.unit.slice(0, -1) : m.unit
+  return `${milestoneNumber.format(m.n)} ${unit}`
+}
+
+/** Saves a milestone as an .ics file: "🎂 Mum's birthday: 25,000 days". */
+function addMilestoneToCalendar(
+  event: EventDraft & { id?: string },
+  m: Milestone
+) {
+  if (!event.id) return
+  const what = `${milestoneText(m)}${m.toGo ? " to go" : ""}`
+  download(
+    icsFileName(`${event.title} ${what}`),
+    toIcs({
+      id: `${event.id}-${m.unit}-${m.n}`,
+      emoji: event.emoji,
+      title: `${event.title}: ${what}`,
+      date: toLocalIso(m.at),
+    }),
+    "text/calendar"
+  )
+}
+
 /** Copies a link that offers the event to whoever opens it. */
 async function copyShareLink(event: EventDraft) {
   try {
@@ -174,6 +210,8 @@ export function EventCard({
           .map((u) => ({ unit: u, parts: count(date, now, u).parts }))
           .filter(({ parts }) => parts.some((p) => p.n !== "0"))
       : []
+  // The next round numbers, from the first date for a yearly event.
+  const marks = saved && valid && !when.today ? milestones(first, now) : []
   const figure = c && (
     <>
       {c.parts.map((p, i) => (
@@ -220,7 +258,9 @@ export function EventCard({
         </span>
         {c && when.today ? (
           <p className={COUNT_CLASS}>Today</p>
-        ) : c && saved && (others.length > 0 || sinceFirst) ? (
+        ) : c &&
+          saved &&
+          (others.length > 0 || sinceFirst || marks.length > 0) ? (
           // A saved event's count opens the same span in every other unit:
           // on hover, or a click or tap where there's no hover.
           <Popover>
@@ -271,6 +311,44 @@ export function EventCard({
                   </li>
                 ))}
               </ul>
+              {marks.length > 0 && (
+                <>
+                  <Separator className="my-1" />
+                  <p className="text-xs text-muted-foreground">Milestones</p>
+                  <ul className="grid gap-1 tabular-nums">
+                    {marks.map((m) => (
+                      <li
+                        key={`${m.unit}-${m.n}`}
+                        className="flex items-center gap-3"
+                      >
+                        <span className="whitespace-nowrap">
+                          <span className="font-semibold">
+                            {milestoneNumber.format(m.n)}
+                          </span>{" "}
+                          <span className="text-muted-foreground">
+                            {milestoneText(m).split(" ")[1]}
+                            {m.toGo && " to go"}
+                          </span>
+                        </span>
+                        <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground">
+                          {formatDate(m.at)}
+                        </span>
+                        {event.id && (
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            className="-my-1"
+                            aria-label={`Add ${milestoneText(m)} to calendar`}
+                            onClick={() => addMilestoneToCalendar(event, m)}
+                          >
+                            <CalendarPlusIcon />
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </PopoverContent>
           </Popover>
         ) : c ? (

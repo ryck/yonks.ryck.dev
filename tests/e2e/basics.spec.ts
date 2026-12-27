@@ -34,6 +34,15 @@ test("a saved count opens in every other unit", async ({ page }) => {
   await expect(popover).toContainText("Since Moon landing")
   await expect(popover).toContainText("minutes")
   await expect(popover).toContainText("weeks")
+
+  // The next round numbers, each with its date, and one goes to a calendar.
+  await expect(popover).toContainText("Milestones")
+  await expect(popover).toContainText("58 years")
+  const download = page.waitForEvent("download")
+  await popover
+    .getByRole("button", { name: "Add 58 years to calendar" })
+    .click()
+  expect((await download).suggestedFilename()).toBe("moon-landing-58-years.ics")
 })
 
 test("an event can be edited and deleted", async ({ page }) => {
