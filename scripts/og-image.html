@@ -102,8 +102,14 @@
         align-items: center;
         gap: 22px;
       }
+      .side {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
       .emoji {
-        font-size: 68px;
+        font-size: 64px;
         line-height: 1;
       }
       .line {
@@ -184,45 +190,51 @@
           </g>
           <circle cx="32" cy="32" r="5.5" fill="#d08700" />
         </svg>
-        <span>yon<b>ks</b>.ryck.dev</span>
+        <span><b>yonks</b>.ryck.dev</span>
       </div>
     </div>
 
     <!-- images.mjs calls setProgress() frame by frame to count the values up -->
     <div class="cards">
       <div class="card coral">
-        <span class="emoji">🎄</span>
+        <div class="side">
+          <span class="emoji">🎄</span>
+          <div class="badge">until →</div>
+        </div>
         <div>
           <div class="line">
             <div class="value">
               <span data-to="362">362</span><small>days</small>
             </div>
-            <div class="badge">until →</div>
           </div>
           <div class="title">Christmas</div>
         </div>
       </div>
       <div class="card sky">
-        <span class="emoji">🏖️</span>
+        <div class="side">
+          <span class="emoji">🏖️</span>
+          <div class="badge">until →</div>
+        </div>
         <div>
           <div class="line">
             <div class="value">
               <span data-to="28">28</span><small>weeks</small>
             </div>
-            <div class="badge">until →</div>
           </div>
           <div class="title">Summer holiday</div>
         </div>
       </div>
       <div class="card slate">
-        <span class="emoji">🌕</span>
+        <div class="side">
+          <span class="emoji">🌕</span>
+          <div class="badge">← since</div>
+        </div>
         <div>
           <div class="line">
             <div class="value combined">
               <span data-to="57">57</span> years,
               <span data-to="5">5</span> months
             </div>
-            <div class="badge">← since</div>
           </div>
           <div class="title">Moon landing</div>
         </div>

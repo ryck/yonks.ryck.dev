@@ -92,9 +92,14 @@ export function EventCard({
         aria-hidden
         className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-white/10 blur-2xl"
       />
-      <span aria-hidden className="relative text-5xl leading-none">
-        {event.emoji}
-      </span>
+      {/* The emoji with the since/until badge under it, which keeps the count
+          and the title to two lines. */}
+      <div className="relative flex shrink-0 flex-col items-center gap-2">
+        <span aria-hidden className="text-5xl leading-none">
+          {event.emoji}
+        </span>
+        {c && <DirectionBadge direction={c.direction} />}
+      </div>
       <div className="relative min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {c ? (
@@ -118,7 +123,6 @@ export function EventCard({
           ) : (
             <p className="text-lg font-semibold text-white/85">Pick a date</p>
           )}
-          {c && <DirectionBadge direction={c.direction} />}
         </div>
         <h3 className="mt-1 truncate text-sm font-medium text-white/85">
           {title}
