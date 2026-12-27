@@ -1,12 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
-import { useMemo, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
 import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
-import { EventDialog } from "@/components/yonks/event-dialog"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { useEvents } from "@/hooks/use-events"
 import { clearHash, useHash } from "@/hooks/use-hash"
@@ -38,6 +37,16 @@ export const Route = createFileRoute("/")({
   component: Home,
 })
 
+/**
+ * The dialog, with its emoji, time and colour pickers, is the heaviest code
+ * on the page and only needed once something opens it: it loads on its own,
+ * fetched in idle time after the page is up.
+ */
+const loadDialog = () => import("@/components/yonks/event-dialog")
+const EventDialog = lazy(() =>
+  loadDialog().then((m) => ({ default: m.EventDialog }))
+)
+
 /** Units that move within a minute tick every second; the rest every minute. */
 const FAST_UNITS = new Set(["minutes", "hours", "combined"])
 
@@ -59,9 +68,21 @@ function Home() {
   const firstVisit = !sorted || sorted.length === 0
   const beforeRead = sorted ? undefined : "[[data-has-events]_&]:hidden"
 
-  function openNew() {
-    setEditing(undefined)
+  // Mounted from its first opening on, so it can animate closed after.
+  const [dialogUsed, setDialogUsed] = useState(false)
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1))
+    idle(() => void loadDialog())
+  }, [])
+
+  function openDialog(event?: YonkEvent) {
+    setEditing(event)
+    setDialogUsed(true)
     setDialogOpen(true)
+  }
+
+  function openNew() {
+    openDialog()
   }
 
   return (
@@ -104,37 +125,36 @@ function Home() {
         )}
 
         {sorted && sorted.length > 0 && (
-          <EventList
-            events={sorted}
-            now={now}
-            onEdit={(event) => {
-              setEditing(event)
-              setDialogOpen(true)
-            }}
-          />
+          <EventList events={sorted} now={now} onEdit={openDialog} />
         )}
       </main>
 
-      {/* A share link (#add=…) offers its event, until added or dismissed. */}
-      <EventDialog
-        open={shared !== null}
-        onOpenChange={(open) => {
-          if (!open) clearHash()
-        }}
-        template={shared ?? undefined}
-        onSave={(draft) => {
-          addEvent(draft)
-          clearHash()
-        }}
-      />
-      <EventDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        initial={editing}
-        onSave={(draft) =>
-          editing ? updateEvent(editing.id, draft) : addEvent(draft)
-        }
-      />
+      <Suspense fallback={null}>
+        {/* A share link (#add=…) offers its event, until added or dismissed. */}
+        {shared && (
+          <EventDialog
+            open
+            onOpenChange={(open) => {
+              if (!open) clearHash()
+            }}
+            template={shared}
+            onSave={(draft) => {
+              addEvent(draft)
+              clearHash()
+            }}
+          />
+        )}
+        {dialogUsed && (
+          <EventDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            initial={editing}
+            onSave={(draft) =>
+              editing ? updateEvent(editing.id, draft) : addEvent(draft)
+            }
+          />
+        )}
+      </Suspense>
     </SiteShell>
   )
 }
