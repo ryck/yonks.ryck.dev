@@ -5,6 +5,7 @@ import {
   CalendarPlusIcon,
   EllipsisIcon,
   LinkIcon,
+  MilestoneIcon,
   PencilIcon,
   PartyPopperIcon,
   PlusIcon,
@@ -288,7 +289,10 @@ export function EventCard({
               {marks.length > 0 && (
                 <>
                   <Separator className="my-1" />
-                  <p className="text-xs text-muted-foreground">Milestones</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <MilestoneIcon aria-hidden className="size-3.5" />
+                    Milestones
+                  </p>
                   {/* Two columns, so every milestone and every date line up. */}
                   <ul className="grid grid-cols-[max-content_max-content] gap-x-4 gap-y-1 tabular-nums">
                     {marks.map((m) => (
@@ -305,7 +309,7 @@ export function EventCard({
                             {m.toGo && " to go"}
                           </span>
                         </span>
-                        <span className="text-right text-xs whitespace-nowrap text-muted-foreground">
+                        <span className="text-right font-mono text-xs whitespace-nowrap text-muted-foreground">
                           {formatDate(m.at)}
                         </span>
                       </li>
