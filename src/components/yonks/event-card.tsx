@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
+import { countSize } from "@/lib/count-size"
 import { count } from "@/lib/duration"
 import type { EventDraft } from "@/lib/events"
 import { cn } from "@/lib/utils"
@@ -96,27 +97,27 @@ export function EventCard({
       </span>
       <div className="relative min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <p
-            className={cn(
-              "font-semibold tracking-tight tabular-nums",
-              event.unit === "combined"
-                ? "text-lg leading-snug"
-                : "text-2xl leading-none"
-            )}
-          >
-            {c ? (
-              <>
-                {c.value}
-                {c.label && (
-                  <span className="ml-1.5 text-base font-medium text-white/85">
-                    {c.label}
+          {c ? (
+            <p
+              aria-label={c.value}
+              className={cn(
+                "flex flex-wrap items-baseline gap-x-[0.3em] leading-tight font-semibold tracking-tight tabular-nums",
+                countSize(c.parts)
+              )}
+            >
+              {c.parts.map((p) => (
+                <span key={p.unit} className="whitespace-nowrap">
+                  {p.n}
+                  {/* Units in proportion to the figure, whatever its size. */}
+                  <span className="ml-[0.2em] text-[0.6em] font-medium text-white/85">
+                    {p.unit}
                   </span>
-                )}
-              </>
-            ) : (
-              <span className="text-lg text-white/85">Pick a date</span>
-            )}
-          </p>
+                </span>
+              ))}
+            </p>
+          ) : (
+            <p className="text-lg font-semibold text-white/85">Pick a date</p>
+          )}
           {c && <DirectionBadge direction={c.direction} />}
         </div>
         <h3 className="mt-1 truncate text-sm font-medium text-white/85">

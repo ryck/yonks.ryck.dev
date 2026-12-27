@@ -7,6 +7,11 @@ export type Count = {
   value: string
   /** The unit under it, pluralised: "days", "day", or "" for `combined`. */
   label: string
+  /**
+   * The same, as figure and unit pairs, largest first: one for a single unit,
+   * up to three for `combined`. For drawing the figures and units differently.
+   */
+  parts: { n: string; unit: string }[]
   direction: Direction
 }
 
@@ -90,10 +95,14 @@ export function count(date: Date, now: Date, unit: Unit): Count {
   const ms = b.getTime() - a.getTime()
 
   if (unit === "combined") {
-    const parts = combinedParts(a, b)
+    const parts = combinedParts(a, b).map((p) => ({
+      n: numberFormat.format(p.n),
+      unit: plural(p.n, p.unit),
+    }))
     return {
-      value: parts.map((p) => `${p.n} ${plural(p.n, p.unit)}`).join(", "),
+      value: parts.map((p) => `${p.n} ${p.unit}`).join(", "),
       label: "",
+      parts,
       direction,
     }
   }
@@ -119,9 +128,7 @@ export function count(date: Date, now: Date, unit: Unit): Count {
       n = Math.floor(monthsBetween(a, b) / 12)
       break
   }
-  return {
-    value: numberFormat.format(n),
-    label: plural(n, unit.slice(0, -1)),
-    direction,
-  }
+  const value = numberFormat.format(n)
+  const label = plural(n, unit.slice(0, -1))
+  return { value, label, parts: [{ n: value, unit: label }], direction }
 }

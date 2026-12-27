@@ -25,7 +25,7 @@ describe("count", () => {
   const now = d("2026-12-27T12:00")
 
   it("counts down to the future", () => {
-    expect(count(d("2026-12-31T12:00"), now, "days")).toEqual({
+    expect(count(d("2026-12-31T12:00"), now, "days")).toMatchObject({
       value: "4",
       label: "days",
       direction: "until",
@@ -33,7 +33,7 @@ describe("count", () => {
   })
 
   it("counts up from the past, singular when one", () => {
-    expect(count(d("2026-12-26T12:00"), now, "days")).toEqual({
+    expect(count(d("2026-12-26T12:00"), now, "days")).toMatchObject({
       value: "1",
       label: "day",
       direction: "since",
@@ -54,6 +54,16 @@ describe("count", () => {
       value: "2",
       label: "years",
     })
+  })
+
+  it("gives the parts as figure and unit pairs", () => {
+    expect(count(d("2024-12-20T12:00"), now, "combined").parts).toEqual([
+      { n: "2", unit: "years" },
+      { n: "7", unit: "days" },
+    ])
+    expect(count(d("2024-02-29T12:00"), now, "hours").parts).toEqual([
+      { n: "24,768", unit: "hours" },
+    ])
   })
 
   it("combines years, months and days, dropping zeros", () => {
