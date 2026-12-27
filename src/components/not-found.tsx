@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { HomeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -29,7 +30,8 @@ export function NotFound() {
             tech. The class helper gives identical styling with none of that.
           */}
           <Link to="/" className={buttonVariants({ size: "sm" })}>
-            Go home
+            <HomeIcon data-icon="inline-start" />
+            Home
           </Link>
         </div>
       </main>
