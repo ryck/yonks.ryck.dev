@@ -11,6 +11,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo"
 import { site } from "@/lib/site"
 import { hasEventsScript } from "@/lib/store"
 
+const SW_SCRIPT = `if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})`
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -54,6 +56,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: hasEventsScript }} />
+        {/* Offline once visited (public/sw.js); never in dev, where it would
+            cache the dev server's modules. */}
+        {import.meta.env.PROD && (
+          <script dangerouslySetInnerHTML={{ __html: SW_SCRIPT }} />
+        )}
       </head>
       <body>
         {/* Motion steps back for anyone who asks the system for less of it. */}
