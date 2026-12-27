@@ -1,10 +1,7 @@
 import { MarkIcon } from "./mark-icon"
 import { site } from "@/lib/site"
 
-/**
- * `yonks` with the tail in amber, the way the sibling project sites split
- * their names.
- */
+/** `yonks`, all in amber. */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={className}>
@@ -12,8 +9,7 @@ export function Wordmark({ className }: { className?: string }) {
       {/* Just the mark on phones, to leave room for the nav. The
           name stays for screen readers. */}
       <span className="max-[479px]:sr-only">
-        <span className="font-mono">{site.nameLead}</span>
-        <span className="font-mono text-primary">{site.nameAccent}</span>
+        <span className="font-mono text-primary">{site.name}</span>
       </span>
     </span>
   )
