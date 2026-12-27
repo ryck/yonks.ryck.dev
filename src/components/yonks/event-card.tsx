@@ -1,15 +1,20 @@
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  CalendarIcon,
   EllipsisIcon,
   PencilIcon,
+  PlusIcon,
+  StickyNoteIcon,
   Trash2Icon,
 } from "lucide-react"
 
+import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
@@ -28,7 +33,7 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 })
 
-function formatDate(date: Date): string {
+export function formatDate(date: Date): string {
   const midnight = date.getHours() === 0 && date.getMinutes() === 0
   return midnight
     ? dateFormat.format(date)
@@ -36,117 +41,159 @@ function formatDate(date: Date): string {
 }
 
 /** `← since` for the past, `until →` for the future. */
-export function DirectionTag({ direction }: { direction: "since" | "until" }) {
+function DirectionBadge({ direction }: { direction: "since" | "until" }) {
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-xs tracking-wide text-white/80 uppercase">
+    <Badge className="bg-white/20 font-mono tracking-wide text-white uppercase">
       {direction === "since" ? (
         <>
-          <ArrowLeftIcon aria-hidden className="size-3.5" />
+          <ArrowLeftIcon aria-hidden data-icon="inline-start" />
           since
         </>
       ) : (
         <>
           until
-          <ArrowRightIcon aria-hidden className="size-3.5" />
+          <ArrowRightIcon aria-hidden data-icon="inline-end" />
         </>
       )}
-    </span>
+    </Badge>
   )
 }
 
+/**
+ * An event: a big emoji, then the count with its since/until badge over the
+ * title. The date and notes live in the menu. With `onAdd` the whole card is a
+ * button instead, as the suggestions use it.
+ */
 export function EventCard({
   event,
   now,
   onEdit,
   onDelete,
+  onAdd,
   className,
 }: {
   event: EventDraft
   now: Date
   onEdit?: () => void
   onDelete?: () => void
+  onAdd?: () => void
   className?: string
 }) {
   const date = new Date(event.date)
   const valid = !Number.isNaN(date.getTime())
   const c = valid ? count(date, now, event.unit) : null
-  const combined = event.unit === "combined"
+  const title = event.title || "Untitled"
 
-  return (
-    <article
-      className={cn(
-        "relative flex flex-col gap-3 overflow-hidden rounded-2xl p-5 text-white shadow-sm ring-1 ring-black/5",
-        className
-      )}
-      style={{ backgroundImage: gradient(event.color) }}
-    >
+  const body = (
+    <>
       {/* A soft sheen, so the gradient reads as a surface rather than flat paint. */}
       <div
         aria-hidden
         className="pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-white/10 blur-2xl"
       />
-
-      <div className="relative flex items-start gap-3">
-        <span aria-hidden className="text-4xl leading-none">
-          {event.emoji}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-lg leading-tight font-semibold">
-            {event.title || "Untitled"}
-          </h3>
-          <p className="mt-0.5 text-xs text-white/75">
-            {valid ? formatDate(date) : "Pick a date"}
-          </p>
-        </div>
-        {(onEdit || onDelete) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={`Options for ${event.title}`}
-              className="-mt-1 -mr-2 rounded-md p-1.5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
-            >
-              <EllipsisIcon className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {onEdit && (
-                <DropdownMenuItem onClick={onEdit}>
-                  <PencilIcon />
-                  Edit
-                </DropdownMenuItem>
-              )}
-              {onDelete && (
-                <DropdownMenuItem variant="destructive" onClick={onDelete}>
-                  <Trash2Icon />
-                  Delete
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
-
-      {c && (
-        <div className="relative flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+      <span aria-hidden className="relative text-5xl leading-none">
+        {event.emoji}
+      </span>
+      <div className="relative min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <p
             className={cn(
               "font-semibold tracking-tight tabular-nums",
-              combined ? "text-xl leading-snug" : "text-5xl leading-none"
+              event.unit === "combined"
+                ? "text-lg leading-snug"
+                : "text-2xl leading-none"
             )}
           >
-            {c.value}
-            {c.label && (
-              <span className="ml-2 text-base font-medium text-white/85">
-                {c.label}
-              </span>
+            {c ? (
+              <>
+                {c.value}
+                {c.label && (
+                  <span className="ml-1.5 text-base font-medium text-white/85">
+                    {c.label}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-lg text-white/85">Pick a date</span>
             )}
           </p>
-          <DirectionTag direction={c.direction} />
+          {c && <DirectionBadge direction={c.direction} />}
         </div>
-      )}
+        <h3 className="mt-1 truncate text-sm font-medium text-white/85">
+          {title}
+        </h3>
+      </div>
+    </>
+  )
 
-      {event.notes && (
-        <p className="relative line-clamp-3 text-sm whitespace-pre-line text-white/85">
-          {event.notes}
-        </p>
+  const surface = cn(
+    "relative flex items-center gap-4 overflow-hidden rounded-2xl p-4 text-left text-white shadow-sm ring-1 ring-black/5",
+    className
+  )
+  const style = { backgroundImage: gradient(event.color) }
+
+  if (onAdd) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        style={style}
+        className={cn(
+          surface,
+          "group w-full transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+        )}
+      >
+        {body}
+        <PlusIcon
+          aria-hidden
+          className="relative size-5 shrink-0 text-white/70 transition-colors group-hover:text-white"
+        />
+        <span className="sr-only">Add</span>
+      </button>
+    )
+  }
+
+  return (
+    <article className={surface} style={style}>
+      {body}
+      {(onEdit || onDelete) && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={`Options for ${title}`}
+            className="relative shrink-0 self-start rounded-md p-1.5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+          >
+            <EllipsisIcon className="size-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto max-w-72">
+            {onEdit && (
+              <DropdownMenuItem onClick={onEdit}>
+                <PencilIcon />
+                Edit
+              </DropdownMenuItem>
+            )}
+            {onDelete && (
+              <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                <Trash2Icon />
+                Delete
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            {event.notes && (
+              <DropdownMenuItem disabled className="items-start">
+                <StickyNoteIcon className="mt-0.5" />
+                <span className="line-clamp-4 whitespace-pre-line">
+                  {event.notes}
+                </span>
+              </DropdownMenuItem>
+            )}
+            {valid && (
+              <DropdownMenuItem disabled>
+                <CalendarIcon />
+                {formatDate(date)}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
     </article>
   )

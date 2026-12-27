@@ -5,6 +5,14 @@ import { useMemo, useState } from "react"
 import { SiteShell } from "@/components/site-shell"
 import { Button } from "@/components/ui/button"
 import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -65,7 +73,7 @@ function Home() {
             </h1>
             <p className="mt-2 max-w-md text-muted-foreground">
               Count the days to what’s coming and since what’s been. Kept in
-              this tab only, gone when you close it.
+              this browser, and nowhere else.
             </p>
           </div>
           {sorted && sorted.length > 0 && (
@@ -81,7 +89,7 @@ function Home() {
                   </PopoverTrigger>
                   <PopoverContent
                     align="end"
-                    className="w-[min(36rem,calc(100vw-2rem))]"
+                    className="max-h-[min(36rem,calc(100svh-8rem))] w-[min(40rem,calc(100vw-2rem))] overflow-y-auto"
                   >
                     <Suggestions
                       added={added}
@@ -101,17 +109,28 @@ function Home() {
 
         {/* Nothing until storage has been read, so the empty state never flashes. */}
         {sorted && sorted.length === 0 && (
-          <section className="mt-10 rounded-2xl border border-dashed border-border p-6 sm:p-8">
-            <h2 className="text-lg font-semibold">Nothing counted yet</h2>
-            <p className="mt-1 mb-6 text-sm text-muted-foreground">
-              Start from a suggestion, or add your own.
-            </p>
-            <Suggestions added={added} now={now} onAdd={addSuggestion} />
-            <Button className="mt-8" onClick={openNew}>
-              <PlusIcon />
-              New event
-            </Button>
-          </section>
+          <Card className="mt-10">
+            <CardHeader>
+              <CardTitle>Nothing counted yet</CardTitle>
+              <CardDescription>
+                Start from a suggestion, or add your own.
+              </CardDescription>
+              <CardAction>
+                <Button onClick={openNew}>
+                  <PlusIcon />
+                  New
+                </Button>
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <Suggestions
+                added={added}
+                now={now}
+                onAdd={addSuggestion}
+                className="lg:grid-cols-3"
+              />
+            </CardContent>
+          </Card>
         )}
 
         {sorted && sorted.length > 0 && (
