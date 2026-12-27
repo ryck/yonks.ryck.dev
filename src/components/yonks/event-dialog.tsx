@@ -3,11 +3,17 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   ClockIcon,
+  PipetteIcon,
 } from "lucide-react"
 import { useId, useState } from "react"
 
 import { EmojiPicker } from "@/components/reui/emoji-picker"
 import { Button } from "@/components/ui/button"
+import {
+  ColorPicker,
+  ColorPickerContent,
+  ColorPickerTrigger,
+} from "@/components/reui/color-picker"
 import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
@@ -44,7 +50,14 @@ import {
   TimePickerValue,
 } from "@/components/reui/time-picker"
 import { useNow } from "@/hooks/use-now"
-import { COLORS, COLOR_KEYS, type ColorKey, gradient } from "@/lib/colors"
+import {
+  COLORS,
+  COLOR_KEYS,
+  type CustomColor,
+  type EventColor,
+  gradient,
+  isCustomColor,
+} from "@/lib/colors"
 import { type EventDraft, UNITS, type Unit } from "@/lib/events"
 import { cn } from "@/lib/utils"
 
@@ -65,6 +78,9 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
   month: "long",
   year: "numeric",
 })
+
+/** Where the custom picker starts: the sky preset, near enough. */
+const DEFAULT_CUSTOM: CustomColor = "#2f6fc4"
 
 function pad(n: number) {
   return String(n).padStart(2, "0")
@@ -149,7 +165,11 @@ function EventForm({
   )
   const [unit, setUnit] = useState<Unit>(start.unit)
   const [unitOpen, setUnitOpen] = useState(false)
-  const [color, setColor] = useState<ColorKey>(start.color)
+  const [color, setColor] = useState<EventColor>(start.color)
+  // Kept apart from `color`, so a custom colour survives a look at a preset.
+  const [custom, setCustom] = useState<CustomColor | null>(
+    isCustomColor(start.color) ? start.color : null
+  )
   const [notes, setNotes] = useState(start.notes ?? "")
   const [submitted, setSubmitted] = useState(false)
 
@@ -336,6 +356,36 @@ function EventForm({
               )}
             </label>
           ))}
+          <ColorPicker
+            value={custom ?? DEFAULT_CUSTOM}
+            onValueChange={(value) => {
+              if (!isCustomColor(value)) return
+              setCustom(value)
+              setColor(value)
+            }}
+            aria-label="Custom colour"
+          >
+            <ColorPickerTrigger
+              variant="ghost"
+              title="Custom"
+              aria-pressed={isCustomColor(color)}
+              className="relative grid size-8 place-items-center rounded-full p-0 ring-offset-2 ring-offset-popover hover:opacity-90 aria-pressed:ring-2 aria-pressed:ring-foreground"
+              // Until one is picked, a colour wheel says what it is for.
+              style={{
+                backgroundImage: custom
+                  ? gradient(custom)
+                  : "conic-gradient(oklch(0.65 0.2 0), oklch(0.65 0.2 90), oklch(0.65 0.2 180), oklch(0.65 0.2 270), oklch(0.65 0.2 360))",
+              }}
+            >
+              <span className="sr-only">Custom</span>
+              {isCustomColor(color) ? (
+                <CheckIcon aria-hidden className="size-4 text-white" />
+              ) : (
+                <PipetteIcon aria-hidden className="size-4 text-white" />
+              )}
+            </ColorPickerTrigger>
+            <ColorPickerContent />
+          </ColorPicker>
         </div>
       </fieldset>
 

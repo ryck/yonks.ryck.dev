@@ -18,9 +18,11 @@ describe("parseEvents", () => {
       event("ok", "2027-01-01T00:00:00Z"),
       { ...event("bad-unit", "2027-01-01T00:00:00Z"), unit: "fortnights" },
       { ...event("bad-date", "nope") },
+      { ...event("custom", "2027-01-01T00:00:00Z"), color: "#a1b2c3" },
+      { ...event("bad-color", "2027-01-01T00:00:00Z"), color: "red" },
       null,
     ])
-    expect(parseEvents(raw).map((e) => e.id)).toEqual(["ok"])
+    expect(parseEvents(raw).map((e) => e.id)).toEqual(["ok", "custom"])
   })
 
   it("survives junk", () => {

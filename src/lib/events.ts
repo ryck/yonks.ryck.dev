@@ -1,4 +1,4 @@
-import { COLOR_KEYS, type ColorKey } from "./colors"
+import { type EventColor, isEventColor } from "./colors"
 
 export const UNITS = [
   "minutes",
@@ -19,7 +19,7 @@ export type YonkEvent = {
   /** ISO 8601, with the time. */
   date: string
   unit: Unit
-  color: ColorKey
+  color: EventColor
   notes?: string
   /** Set when added from a suggestion, so it drops out of the list. */
   suggestion?: string
@@ -44,7 +44,7 @@ export function isYonkEvent(value: unknown): value is YonkEvent {
     !Number.isNaN(Date.parse(e.date)) &&
     isString(e.createdAt) &&
     (UNITS as readonly string[]).includes(e.unit as string) &&
-    (COLOR_KEYS as readonly string[]).includes(e.color as string) &&
+    isEventColor(e.color) &&
     (e.notes === undefined || isString(e.notes)) &&
     (e.suggestion === undefined || isString(e.suggestion))
   )
