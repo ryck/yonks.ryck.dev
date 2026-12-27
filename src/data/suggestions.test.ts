@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  SUGGESTIONS,
-  easter,
-  nextFriday13,
-  nextFullMoon,
-  nextLeapDay,
-} from "./suggestions"
+import { SUGGESTIONS, easter, nextFriday13, nextLeapDay } from "./suggestions"
 
 describe("easter", () => {
   it("matches known dates", () => {
@@ -20,14 +14,7 @@ describe("suggestions", () => {
 
   it("keeps the ones that come round in the future", () => {
     const later = new Date("2031-06-01T12:00")
-    for (const id of [
-      "christmas",
-      "weekend",
-      "full-moon",
-      "friday-13",
-      "pancake",
-      "leap-day",
-    ]) {
+    for (const id of ["christmas", "friday-13", "pancake", "leap-day"]) {
       const s = SUGGESTIONS.find((x) => x.id === id)!
       expect(s.date(now) > now, id).toBe(true)
       expect(s.date(later) > later, id).toBe(true)
@@ -44,15 +31,15 @@ describe("suggestions", () => {
     expect(nextLeapDay(now)).toEqual(new Date(2028, 1, 29))
   })
 
-  it("puts the next full moon within a lunar month", () => {
-    const moon = nextFullMoon(now).getTime() - now.getTime()
-    expect(moon).toBeGreaterThan(0)
-    expect(moon).toBeLessThan(29.54 * 86_400_000)
-  })
-
   it("rolls an annual date over once it has passed", () => {
     const christmas = SUGGESTIONS.find((s) => s.id === "christmas")!
     expect(christmas.date(now)).toEqual(new Date(2027, 11, 25))
+  })
+
+  it("fill the two columns: an even number in each group", () => {
+    const upcoming = SUGGESTIONS.filter((s) => s.date(now) > now).length
+    expect(upcoming % 2).toBe(0)
+    expect((SUGGESTIONS.length - upcoming) % 2).toBe(0)
   })
 
   it("has unique ids", () => {

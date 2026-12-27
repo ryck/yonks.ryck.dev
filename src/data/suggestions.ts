@@ -63,28 +63,12 @@ export function nextFriday13(now: Date): Date {
   }
 }
 
-/** The next Saturday, at local midnight. */
-function nextWeekend(now: Date): Date {
-  const days = (6 - now.getDay() + 7) % 7 || 7
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)
-}
-
 /** The next 29 February. */
 export function nextLeapDay(now: Date): Date {
   for (let year = now.getFullYear(); ; year++) {
     const date = new Date(year, 1, 29)
     if (date.getMonth() === 1 && date > now) return date
   }
-}
-
-/**
- * The next full moon, counted in mean lunar months from a known one. The real
- * moon runs up to about 14 hours either side; the day is close enough.
- */
-export function nextFullMoon(now: Date): Date {
-  const known = Date.UTC(2000, 0, 21, 4, 40)
-  const month = 29.530_588_853 * 86_400_000
-  return new Date(known + Math.ceil((now.getTime() - known) / month) * month)
 }
 
 function fixed(iso: string) {
@@ -147,22 +131,6 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "violet",
     date: nextAnnual(11, 5),
-  },
-  {
-    id: "weekend",
-    emoji: "🛋️",
-    title: "The weekend",
-    unit: "hours",
-    color: "teal",
-    date: nextWeekend,
-  },
-  {
-    id: "full-moon",
-    emoji: "🌝",
-    title: "Next full moon",
-    unit: "days",
-    color: "indigo",
-    date: nextFullMoon,
   },
   {
     id: "friday-13",
@@ -307,6 +275,14 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "combined",
     color: "slate",
     date: fixed("1989-11-09T00:00:00+01:00"),
+  },
+  {
+    id: "hubble",
+    emoji: "🔭",
+    title: "Hubble’s launch",
+    unit: "days",
+    color: "indigo",
+    date: fixed("1990-04-24T12:33:51Z"),
   },
   {
     id: "wikipedia",
