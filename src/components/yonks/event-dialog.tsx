@@ -104,12 +104,15 @@ export function EventDialog({
   open,
   onOpenChange,
   initial,
+  template,
   onSave,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** The event being edited; a new one when absent. */
   initial?: EventDraft
+  /** A new event filled in from a share link. */
+  template?: EventDraft
   onSave: (draft: EventDraft) => void
 }) {
   return (
@@ -119,6 +122,7 @@ export function EventDialog({
         {open && (
           <EventForm
             initial={initial}
+            template={template}
             onSave={(draft) => {
               onSave(draft)
               onOpenChange(false)
@@ -139,14 +143,16 @@ function LivePreview({ event }: { event: EventDraft }) {
 
 function EventForm({
   initial,
+  template,
   onSave,
   onCancel,
 }: {
   initial?: EventDraft
+  template?: EventDraft
   onSave: (draft: EventDraft) => void
   onCancel: () => void
 }) {
-  const start = initial ?? BLANK
+  const start = initial ?? template ?? BLANK
   const startDate = start.date ? new Date(start.date) : undefined
   // Fixed for the form; only the preview ticks. Re-rendering the form each
   // second remounted the calendar's month and year dropdowns (shadcn's
@@ -195,7 +201,9 @@ function EventForm({
   return (
     <form onSubmit={submit} className="grid gap-5" noValidate>
       <DialogHeader>
-        <DialogTitle>{initial ? "Edit event" : "New event"}</DialogTitle>
+        <DialogTitle>
+          {initial ? "Edit event" : template ? "Add shared event" : "New event"}
+        </DialogTitle>
         <DialogDescription>
           A date in the past counts up, one in the future counts down.
         </DialogDescription>

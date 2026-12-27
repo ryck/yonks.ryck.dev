@@ -2,7 +2,9 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CalendarIcon,
+  CalendarPlusIcon,
   EllipsisIcon,
+  LinkIcon,
   PencilIcon,
   PlusIcon,
   StickyNoteIcon,
@@ -10,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { AnimatePresence, motion } from "motion/react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -22,6 +25,9 @@ import {
 import { gradient } from "@/lib/colors"
 import { count } from "@/lib/duration"
 import type { EventDraft } from "@/lib/events"
+import { download } from "@/lib/download"
+import { icsFileName, toIcs } from "@/lib/ics"
+import { shareUrl } from "@/lib/share"
 import { cn } from "@/lib/utils"
 
 import { usePointerGlow } from "./pointer-glow"
@@ -63,6 +69,26 @@ function DirectionBadge({ direction }: { direction: "since" | "until" }) {
   )
 }
 
+/** Saves the event as an .ics file, for a calendar app. */
+function addToCalendar(event: EventDraft & { id?: string }) {
+  if (!event.id) return
+  download(
+    icsFileName(event.title),
+    toIcs({ ...event, id: event.id }),
+    "text/calendar"
+  )
+}
+
+/** Copies a link that offers the event to whoever opens it. */
+async function copyShareLink(event: EventDraft) {
+  try {
+    await navigator.clipboard.writeText(shareUrl(event))
+    toast.success("Share link copied.")
+  } catch {
+    toast.error("Couldn’t copy the link.")
+  }
+}
+
 /**
  * An event: a big emoji, then the count with its since/until badge over the
  * title. The date and notes live in the menu. With `onAdd` the whole card is a
@@ -76,7 +102,8 @@ export function EventCard({
   onAdd,
   className,
 }: {
-  event: EventDraft
+  /** A stored event has an id: Add to calendar needs one. */
+  event: EventDraft & { id?: string }
   now: Date
   onEdit?: () => void
   onDelete?: () => void
@@ -201,6 +228,16 @@ export function EventCard({
                 Edit
               </DropdownMenuItem>
             )}
+            {event.id && c?.direction === "until" && (
+              <DropdownMenuItem onClick={() => addToCalendar(event)}>
+                <CalendarPlusIcon />
+                Add to calendar
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onClick={() => copyShareLink(event)}>
+              <LinkIcon />
+              Copy share link
+            </DropdownMenuItem>
             {onDelete && (
               <DropdownMenuItem variant="destructive" onClick={onDelete}>
                 <Trash2Icon />

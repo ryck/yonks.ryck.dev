@@ -32,22 +32,27 @@ function isString(value: unknown): value is string {
   return typeof value === "string"
 }
 
-/** Guards what comes back out of storage, which anyone can edit. */
-export function isYonkEvent(value: unknown): value is YonkEvent {
+/** Guards an event's fields, from storage or a share link: anyone can edit them. */
+export function isEventDraft(value: unknown): value is EventDraft {
   if (typeof value !== "object" || value === null) return false
   const e = value as Record<string, unknown>
   return (
-    isString(e.id) &&
     isString(e.emoji) &&
     isString(e.title) &&
     isString(e.date) &&
     !Number.isNaN(Date.parse(e.date)) &&
-    isString(e.createdAt) &&
     (UNITS as readonly string[]).includes(e.unit as string) &&
     isEventColor(e.color) &&
     (e.notes === undefined || isString(e.notes)) &&
     (e.suggestion === undefined || isString(e.suggestion))
   )
+}
+
+/** Guards what comes back out of storage, which anyone can edit. */
+export function isYonkEvent(value: unknown): value is YonkEvent {
+  if (!isEventDraft(value)) return false
+  const e = value as Record<string, unknown>
+  return isString(e.id) && isString(e.createdAt)
 }
 
 export function parseEvents(raw: string | null): YonkEvent[] {

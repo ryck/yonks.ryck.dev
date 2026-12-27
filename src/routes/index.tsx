@@ -11,9 +11,11 @@ import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
 import { EventDialog } from "@/components/yonks/event-dialog"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { useEvents } from "@/hooks/use-events"
+import { clearHash, useHash } from "@/hooks/use-hash"
 import { useNow } from "@/hooks/use-now"
 import { type YonkEvent, sortEvents } from "@/lib/events"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
+import { decodeShare } from "@/lib/share"
 import { site } from "@/lib/site"
 import { addEvent, removeEvent, updateEvent } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -49,6 +51,8 @@ function Home() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<YonkEvent | undefined>()
   const picker = useImport()
+  const hash = useHash()
+  const shared = useMemo(() => decodeShare(hash), [hash])
 
   const sorted = useMemo(
     () => (events ? sortEvents(events, now) : null),
@@ -140,6 +144,18 @@ function Home() {
         )}
       </main>
 
+      {/* A share link (#add=…) offers its event, until added or dismissed. */}
+      <EventDialog
+        open={shared !== null}
+        onOpenChange={(open) => {
+          if (!open) clearHash()
+        }}
+        template={shared ?? undefined}
+        onSave={(draft) => {
+          addEvent(draft)
+          clearHash()
+        }}
+      />
       <EventDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
