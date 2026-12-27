@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { AnimatePresence, motion } from "motion/react"
+import { Fragment } from "react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -81,9 +82,9 @@ function DirectionBadge({ direction }: { direction: "since" | "until" }) {
 const COUNT_CLASS =
   "flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
 
-/** A count in words: "1,486,080 minutes", "2 years, 3 months, 5 days". */
+/** A count as the card shows it: "1,486,080 minutes", "2 years 3 months 5 days". */
 function spell(c: Count): string {
-  return c.parts.map((p) => `${p.n} ${p.unit}`).join(", ")
+  return c.parts.map((p) => `${p.n} ${p.unit}`).join(" ")
 }
 
 /** Saves the event as an .ics file, for a calendar app. */
@@ -143,26 +144,31 @@ export function EventCard({
       : []
   const figure = c && (
     <>
-      {c.parts.map((p) => (
-        <span key={p.unit} className="whitespace-nowrap">
-          {/* A figure that changes slides up to its new value. */}
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={p.n}
-              className="inline-block"
-              initial={{ y: "0.4em", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: "-0.4em", opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              {p.n}
-            </motion.span>
-          </AnimatePresence>{" "}
-          {/* Units in proportion to the figure, whatever its size. */}
-          <span className="text-[0.6em] font-medium text-white/85">
-            {p.unit}
+      {c.parts.map((p, i) => (
+        // A real space between parts, not just the gap, so the text reads
+        // "2 years 3 months" to screen readers and to copy and paste.
+        <Fragment key={p.unit}>
+          {i > 0 && " "}
+          <span className="whitespace-nowrap">
+            {/* A figure that changes slides up to its new value. */}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={p.n}
+                className="inline-block"
+                initial={{ y: "0.4em", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: "-0.4em", opacity: 0 }}
+                transition={{ duration: 0.15 }}
+              >
+                {p.n}
+              </motion.span>
+            </AnimatePresence>{" "}
+            {/* Units in proportion to the figure, whatever its size. */}
+            <span className="text-[0.6em] font-medium text-white/85">
+              {p.unit}
+            </span>
           </span>
-        </span>
+        </Fragment>
       ))}
     </>
   )
@@ -190,7 +196,8 @@ export function EventCard({
               render={
                 <button
                   type="button"
-                  aria-label={`${spell(c)}, in other units`}
+                  // Starts with the visible text, as labels should.
+                  aria-label={`${spell(c)}: in other units`}
                   className={cn(
                     COUNT_CLASS,
                     "cursor-help justify-self-start rounded-md text-left focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
