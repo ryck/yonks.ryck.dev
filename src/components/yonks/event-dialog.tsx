@@ -3,7 +3,6 @@ import {
   CheckIcon,
   ChevronsUpDownIcon,
   ClockIcon,
-  HourglassIcon,
 } from "lucide-react"
 import { useId, useState } from "react"
 
@@ -279,13 +278,9 @@ function EventForm({
           <PopoverTrigger
             id={`${ids}-unit`}
             render={
-              <Button
-                variant="outline"
-                className="justify-start font-normal"
-              />
+              <Button variant="outline" className="justify-start font-normal" />
             }
           >
-            <HourglassIcon />
             {UNIT_LABELS[unit]}
             <ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
           </PopoverTrigger>
