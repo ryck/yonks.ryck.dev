@@ -4,16 +4,36 @@ import { ArrowLeftIcon } from "lucide-react"
 import { SiteShell } from "@/components/site-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
-import { seo } from "@/lib/seo"
+import { SUGGESTIONS } from "@/data/suggestions"
+import { jsonLd, seo } from "@/lib/seo"
+import { site } from "@/lib/site"
+
+const TITLE = "Suggestions — yonks"
+const DESCRIPTION =
+  "Christmas, Easter, the Moon landing, Y2038 and more: dates worth counting to or from, added in one tap."
 
 export const Route = createFileRoute("/suggestions")({
-  head: () =>
-    seo({
-      title: "Suggestions — yonks",
-      description:
-        "Christmas, Easter, the Moon landing, Y2038 and more: dates worth counting to or from, added in one tap.",
-      path: "/suggestions",
-    }),
+  head: () => ({
+    ...seo({ title: TITLE, description: DESCRIPTION, path: "/suggestions" }),
+    scripts: [
+      jsonLd({
+        "@type": "CollectionPage",
+        name: TITLE,
+        description: DESCRIPTION,
+        url: `${site.url}/suggestions`,
+        // Names only: holidays aren't schema.org Events, which need a place.
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: SUGGESTIONS.length,
+          itemListElement: SUGGESTIONS.map((s, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: s.title,
+          })),
+        },
+      }),
+    ],
+  }),
   component: SuggestionsPage,
 })
 

@@ -12,13 +12,28 @@ import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { useEvents } from "@/hooks/use-events"
 import { useNow } from "@/hooks/use-now"
 import { type YonkEvent, sortEvents } from "@/lib/events"
-import { SITE_DESCRIPTION, SITE_TITLE, seo } from "@/lib/seo"
+import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
+import { site } from "@/lib/site"
 import { addEvent, removeEvent, updateEvent } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/")({
-  head: () =>
-    seo({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" }),
+  head: () => ({
+    ...seo({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" }),
+    scripts: [
+      jsonLd({
+        "@type": "WebApplication",
+        name: site.name,
+        url: `${site.url}/`,
+        description: SITE_DESCRIPTION,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+        author: { "@type": "Person", name: "ryck", url: "https://ryck.dev" },
+      }),
+    ],
+  }),
   component: Home,
 })
 

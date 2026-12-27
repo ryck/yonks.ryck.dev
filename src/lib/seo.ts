@@ -33,3 +33,11 @@ export function seo({
     links: [{ rel: "canonical", href: url }],
   }
 }
+
+/** A JSON-LD block, for a route's `head().scripts`. */
+export function jsonLd(data: Record<string, unknown>) {
+  return {
+    type: "application/ld+json",
+    children: JSON.stringify({ "@context": "https://schema.org", ...data }),
+  }
+}
