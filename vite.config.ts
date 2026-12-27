@@ -44,6 +44,9 @@ const config = defineConfig({
     // with no serverless runtime, matching the sibling project sites.
     tanstackStart({
       prerender: { enabled: true, crawlLinks: true },
+      // Listed, as no prerendered page links to it: the home page's link
+      // shows only once there are events, which the build never has.
+      pages: [{ path: "/suggestions" }],
     }),
     viteReact(),
   ],
