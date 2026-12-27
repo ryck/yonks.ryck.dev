@@ -151,7 +151,9 @@ export function CommandPalette({
             <CommandEmpty>No such command.</CommandEmpty>
             {groups.map(({ heading, actions }, i) => (
               <Fragment key={heading}>
-                {i > 0 && <CommandSeparator />}
+                {/* Only a line: the headings already divide the list, and a
+                    listbox may hold options and groups, not separators. */}
+                {i > 0 && <CommandSeparator aria-hidden />}
                 <CommandGroup heading={heading}>
                   {actions.map(
                     ({ label, icon: Icon, run, hotkey, disabled }) => (

@@ -21,9 +21,9 @@ export function StaticSuggestions() {
           </span>
           <div className="grid min-w-0 flex-1 gap-1">
             <Skeleton className="h-9 w-32 bg-foreground/10" />
-            <h3 className="p-name truncate text-lg font-medium text-muted-foreground">
+            <h2 className="p-name truncate text-lg font-medium text-muted-foreground">
               {s.title}
-            </h3>
+            </h2>
             {s.date.fixed && (
               <time className="dt-start sr-only" dateTime={s.date.fixed}>
                 {s.date.fixed.slice(0, 10)}

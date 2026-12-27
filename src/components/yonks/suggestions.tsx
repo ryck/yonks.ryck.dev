@@ -48,9 +48,9 @@ export function Suggestions({
     <div className="grid gap-6">
       {groups.map(({ group, items }) => (
         <section key={group} aria-label={group}>
-          <h3 className="mb-3 font-mono text-xs tracking-wide text-muted-foreground uppercase">
+          <h2 className="mb-3 font-mono text-xs tracking-wide text-muted-foreground uppercase">
             {group}
-          </h3>
+          </h2>
           <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
             <AnimatePresence mode="popLayout">
               {items.map((s) => (
@@ -59,6 +59,7 @@ export function Suggestions({
                     event={toDraft(s, now)}
                     now={now}
                     onAdd={() => onAdd(s)}
+                    heading="h3"
                     className="h-[100%]"
                   />
                 </CardItem>

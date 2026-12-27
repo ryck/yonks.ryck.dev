@@ -51,11 +51,11 @@ test("an event can be edited and deleted", async ({ page }) => {
 
   await openMenu(page, "Xmas")
   await page.getByRole("menuitem", { name: "Delete" }).click()
-  await expect(page.locator("main li h3", { hasText: "Xmas" })).toHaveCount(0)
+  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(0)
 
   // Undo brings it back, and it stays back.
   await page.getByRole("button", { name: "Undo" }).click()
-  await expect(page.locator("main li h3", { hasText: "Xmas" })).toHaveCount(1)
+  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(1)
   await page.reload()
-  await expect(page.locator("main li h3", { hasText: "Xmas" })).toHaveCount(1)
+  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(1)
 })

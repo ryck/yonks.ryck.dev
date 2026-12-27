@@ -35,7 +35,7 @@ export async function addSuggestions(page: Page, ...titles: string[]) {
     await page.goto("/suggestions")
     await page.getByRole("button", { name: new RegExp(title) }).click()
     await expect(page).toHaveURL("/")
-    await expect(page.locator("main li h3", { hasText: title })).toBeVisible()
+    await expect(page.locator("main li .p-name", { hasText: title })).toBeVisible()
   }
 }
 

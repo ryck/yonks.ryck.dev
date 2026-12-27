@@ -140,6 +140,7 @@ export function EventCard({
   onEdit,
   onDelete,
   onAdd,
+  heading: Heading = "h2",
   className,
 }: {
   /** A stored event has an id: Add to calendar needs one. */
@@ -148,6 +149,8 @@ export function EventCard({
   onEdit?: () => void
   onDelete?: () => void
   onAdd?: () => void
+  /** The title's level: h2 in a page's list, h3 under a group's heading. */
+  heading?: "h2" | "h3"
   className?: string
 }) {
   // The first date, and the one counted to: for a yearly event, the next
@@ -326,7 +329,7 @@ export function EventCard({
         </span>
         {/* Two lines of title before it's cut; the ordinal stays outside the
             cut, so a long yearly title keeps its "· 70th". */}
-        <h3 className="flex min-w-0 items-baseline-last gap-x-1.5 text-lg leading-snug font-medium text-white/85">
+        <Heading className="flex min-w-0 items-baseline-last gap-x-1.5 text-lg leading-snug font-medium text-white/85">
           <span className="p-name line-clamp-2 min-w-0 break-words">
             {title}
           </span>
@@ -338,7 +341,7 @@ export function EventCard({
               · {nth}
             </span>
           )}
-        </h3>
+        </Heading>
         {/* For microformats (h-event) and screen readers: the date, and the
             notes, which otherwise show only in the menu. */}
         {valid && (
