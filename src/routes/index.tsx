@@ -1,3 +1,4 @@
+import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys"
 import { createFileRoute } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
@@ -8,6 +9,7 @@ import {
   SEARCH_FROM,
   searchEvents,
 } from "@/components/yonks/event-search"
+import { exportEvents, useImport } from "@/components/yonks/backup-actions"
 import { CommandPalette } from "@/components/yonks/command-palette"
 import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { ShortcutsDialog } from "@/components/yonks/shortcuts-dialog"
@@ -19,7 +21,6 @@ import { toast } from "sonner"
 import { useEvents } from "@/hooks/use-events"
 import { clearHash, useHash } from "@/hooks/use-hash"
 import { useNow } from "@/hooks/use-now"
-import { useShortcuts } from "@/hooks/use-shortcuts"
 import { type YonkEvent, sortEvents } from "@/lib/events"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
@@ -105,12 +106,17 @@ function Home() {
     [sorted, searchable, query]
   )
 
-  useShortcuts({
-    n: openNew,
-    "/": () => searchRef.current?.focus(),
-    "?": () => setShortcutsOpen(true),
-    "mod+k": () => setPaletteOpen((open) => !open),
+  const picker = useImport()
+  const hasEvents = (sorted?.length ?? 0) > 0
+  const hotkeys = useAppHotkeys()
+  useHotkey(hotkeys["events.new"], openNew)
+  useHotkey(hotkeys["events.search"], () => searchRef.current?.focus(), {
+    enabled: searchable,
   })
+  useHotkey(hotkeys["events.import"], picker.open)
+  useHotkey(hotkeys["events.export"], exportEvents, { enabled: hasEvents })
+  useHotkey(hotkeys["shortcuts.open"], () => setShortcutsOpen(true))
+  useHotkey(hotkeys["palette.open"], () => setPaletteOpen((open) => !open))
 
   return (
     <SiteShell>
@@ -185,8 +191,10 @@ function Home() {
         onNew={openNew}
         onSearch={searchable ? () => searchRef.current?.focus() : undefined}
         onShortcuts={() => setShortcutsOpen(true)}
-        canExport={(sorted?.length ?? 0) > 0}
+        onImport={picker.open}
+        canExport={hasEvents}
       />
+      {picker.input}
 
       <Suspense fallback={null}>
         {/* A share link (#add=…) offers its event, until added or dismissed. */}

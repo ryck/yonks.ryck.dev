@@ -1,3 +1,4 @@
+import { useAppHotkeys } from "@tanstack/react-hotkeys"
 import { Link } from "@tanstack/react-router"
 import {
   ChevronDownIcon,
@@ -17,12 +18,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Kbd } from "@/components/ui/kbd"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+
+import { Keys } from "@/components/keys"
 
 import { exportEvents, useImport } from "./backup-actions"
 
@@ -41,6 +43,7 @@ export function NewButtonGroup({
   canExport: boolean
 }) {
   const picker = useImport()
+  const hotkeys = useAppHotkeys()
   return (
     <ButtonGroup>
       {picker.input}
@@ -50,7 +53,10 @@ export function NewButtonGroup({
           New
         </TooltipTrigger>
         <TooltipContent>
-          New event <Kbd>N</Kbd>
+          New event
+          {hotkeys["events.new"].hotkey && (
+            <Keys hotkey={hotkeys["events.new"].hotkey} />
+          )}
         </TooltipContent>
       </Tooltip>
       <ButtonGroupSeparator className="bg-primary-foreground/30" />

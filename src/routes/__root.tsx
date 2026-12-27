@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/react"
 import appCss from "@/styles/globals.css?url"
 
 import { NotFound } from "@/components/not-found"
+import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { Toaster } from "@/components/ui/sonner"
 import { themeScript } from "@/components/theme-toggle"
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo"
@@ -64,7 +65,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {/* Motion steps back for anyone who asks the system for less of it. */}
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <KeyboardShortcutsProvider>
+          <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </KeyboardShortcutsProvider>
         <Toaster position="bottom-center" />
         <Analytics />
         <Scripts />

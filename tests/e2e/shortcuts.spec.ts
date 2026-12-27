@@ -36,25 +36,81 @@ const NINE = [
   "Café",
 ]
 
+// The desktop device says it's Windows, so Mod+K is Ctrl+K, on any machine.
 test.describe("keyboard", () => {
   // Single keys need a keyboard.
   test.skip(({ isMobile }) => isMobile)
 
-  test("N opens a new event, ? the shortcuts", async ({ page }) => {
+  test("N then E opens a new event, ? the shortcuts", async ({ page }) => {
     await page.goto("/")
     await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
     await page.keyboard.press("n")
+    await page.keyboard.press("e")
     await expect(page.getByRole("dialog", { name: "New event" })).toBeVisible()
     // Typing in the dialog is typing, not shortcuts.
-    await page.getByRole("textbox", { name: "Title" }).pressSequentially("?n")
-    await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("?n")
+    const title = page.getByRole("textbox", { name: "Title" })
+    await title.pressSequentially("ne?tt")
+    await expect(title).toHaveValue("ne?tt")
     await page.keyboard.press("Escape")
     await expect(page.getByRole("dialog")).toHaveCount(0)
 
     await page.keyboard.press("?")
     const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" })
     await expect(dialog).toContainText("New event")
+    await expect(dialog).toContainText("Import events")
+    // With no events, nothing to export or search, so no shortcuts for them.
+    await expect(dialog).not.toContainText("Export events")
+    await expect(dialog).not.toContainText("Search events")
     await page.keyboard.press("Escape")
+  })
+
+  test("T then T toggles the theme, V then S goes to the suggestions", async ({
+    page,
+  }) => {
+    await page.goto("/")
+    await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+    const dark = () =>
+      page.evaluate(() => document.documentElement.classList.contains("dark"))
+    const before = await dark()
+    await page.keyboard.press("t")
+    await page.keyboard.press("t")
+    await expect.poll(dark).toBe(!before)
+    await page.keyboard.press("v")
+    await page.keyboard.press("s")
+    await expect(page).toHaveURL("/suggestions")
+  })
+
+  test("E then E exports, I then E imports", async ({ page }) => {
+    await addSuggestions(page, "Christmas")
+    // The shortcuts register just after the cards appear: a person is never
+    // that quick, but a test is, so it tries again until they're in.
+    await expect(async () => {
+      const download = page.waitForEvent("download", { timeout: 1000 })
+      await page.keyboard.press("e")
+      await page.keyboard.press("e")
+      expect((await download).suggestedFilename()).toMatch(/^yonks-.+\.json$/)
+    }).toPass()
+    const chooser = page.waitForEvent("filechooser")
+    await page.keyboard.press("i")
+    await page.keyboard.press("e")
+    await chooser
+  })
+
+  test("the arrow keys move through the commands", async ({ page }) => {
+    await page.goto("/")
+    await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+    await page.keyboard.press("Control+k")
+    await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
+    const selected = page.locator("[cmdk-item][data-selected=true]")
+    await expect(selected).toContainText("New event")
+    await page.keyboard.press("ArrowDown")
+    await expect(selected).toContainText("Suggestions")
+    await page.keyboard.press("ArrowDown")
+    await expect(selected).toContainText("Import events")
+    await page.keyboard.press("ArrowUp")
+    await expect(selected).toContainText("Suggestions")
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL("/suggestions")
   })
 
   test("the New menu lists the shortcuts too", async ({ page }) => {
@@ -68,9 +124,9 @@ test.describe("keyboard", () => {
 
   test("⌘K opens the commands, even while typing", async ({ page }) => {
     await seed(page, NINE)
-    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.press("Control+k")
     const palette = page.getByRole("dialog", { name: "Commands" })
-    await expect(palette).toBeVisible()
+    await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
     await page.keyboard.type("new")
     await page.keyboard.press("Enter")
     // The palette closes, and the action's dialog has the focus.
@@ -83,15 +139,17 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Escape")
 
     // From the search box too, and to it.
-    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.press("Control+k")
+    await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
     await page.keyboard.type("search")
     await page.keyboard.press("Enter")
     await expect(
       page.getByRole("searchbox", { name: "Search events" })
     ).toBeFocused()
-    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.press("Control+k")
     await expect(palette).toBeVisible()
-    await page.keyboard.press("ControlOrMeta+k")
+    // While it's open, the page's shortcuts sleep: Esc closes it.
+    await page.keyboard.press("Escape")
     await expect(palette).toHaveCount(0)
   })
 
@@ -100,7 +158,7 @@ test.describe("keyboard", () => {
     const dark = () =>
       page.evaluate(() => document.documentElement.classList.contains("dark"))
     const before = await dark()
-    await page.keyboard.press("ControlOrMeta+k")
+    await page.keyboard.press("Control+k")
     await page.getByRole("option", { name: "Toggle theme" }).click()
     await expect.poll(dark).toBe(!before)
   })

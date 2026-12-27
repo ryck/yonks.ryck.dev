@@ -1,3 +1,4 @@
+import { HotkeysProvider, useAppHotkeys } from "@tanstack/react-hotkeys"
 import { useNavigate } from "@tanstack/react-router"
 import {
   DownloadIcon,
@@ -8,7 +9,7 @@ import {
   SunMoonIcon,
   UploadIcon,
 } from "lucide-react"
-import { type ComponentType, Fragment, useRef } from "react"
+import { type ComponentType, Fragment, useId, useRef } from "react"
 
 import {
   Command,
@@ -21,21 +22,23 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command"
+import { Keys } from "@/components/keys"
 import { toggleTheme } from "@/components/theme-toggle"
+import type { appHotkeys } from "@/lib/app-hotkeys"
 
-import { exportEvents, useImport } from "./backup-actions"
+import { exportEvents } from "./backup-actions"
 
 type Action = {
   label: string
   icon: ComponentType
   run: () => void
-  keys?: string
+  hotkey?: keyof typeof appHotkeys
   disabled?: boolean
 }
 
 /**
- * Every action in one searchable list, with its key: ⌘K (Ctrl+K) from
- * anywhere on the home page. An action runs once the palette has closed, so
+ * Every action in one searchable list, with its keys: ⌘K (Ctrl+K) on the
+ * home page. An action runs once the palette has closed, so
  * the dialog it opens, or the field it focuses, keeps the focus.
  */
 export function CommandPalette({
@@ -43,6 +46,7 @@ export function CommandPalette({
   onOpenChange,
   onNew,
   onSearch,
+  onImport,
   onShortcuts,
   canExport,
 }: {
@@ -51,25 +55,32 @@ export function CommandPalette({
   onNew: () => void
   /** Only when there's a search box to go to. */
   onSearch?: () => void
+  onImport: () => void
   onShortcuts: () => void
   canExport: boolean
 }) {
   const navigate = useNavigate()
-  const picker = useImport()
+  const hotkeys = useAppHotkeys()
+  const scope = `commands-${useId()}`
   const pending = useRef<(() => void) | null>(null)
 
   const groups: { heading: string; actions: Action[] }[] = [
     {
       heading: "Events",
       actions: [
-        { label: "New event", icon: PlusIcon, run: onNew, keys: "N" },
+        {
+          label: "New event",
+          icon: PlusIcon,
+          run: onNew,
+          hotkey: "events.new",
+        },
         ...(onSearch
           ? [
               {
                 label: "Search events",
                 icon: SearchIcon,
                 run: onSearch,
-                keys: "/",
+                hotkey: "events.search" as const,
               },
             ]
           : []),
@@ -77,17 +88,24 @@ export function CommandPalette({
           label: "Suggestions",
           icon: SparklesIcon,
           run: () => void navigate({ to: "/suggestions" }),
+          hotkey: "nav.suggestions",
         },
       ],
     },
     {
       heading: "Backup",
       actions: [
-        { label: "Import events", icon: UploadIcon, run: picker.open },
+        {
+          label: "Import events",
+          icon: UploadIcon,
+          run: onImport,
+          hotkey: "events.import",
+        },
         {
           label: "Export events",
           icon: DownloadIcon,
           run: exportEvents,
+          hotkey: "events.export",
           disabled: !canExport,
         },
       ],
@@ -95,33 +113,38 @@ export function CommandPalette({
     {
       heading: "General",
       actions: [
-        { label: "Toggle theme", icon: SunMoonIcon, run: toggleTheme },
+        {
+          label: "Toggle theme",
+          icon: SunMoonIcon,
+          run: toggleTheme,
+          hotkey: "theme.toggle",
+        },
         {
           label: "Keyboard shortcuts",
           icon: KeyboardIcon,
           run: onShortcuts,
-          keys: "?",
+          hotkey: "shortcuts.open",
         },
       ],
     },
   ]
 
   return (
-    <>
-      {picker.input}
-      <CommandDialog
-        open={open}
-        onOpenChange={onOpenChange}
-        onOpenChangeComplete={(isOpen) => {
-          if (isOpen) return
-          const run = pending.current
-          pending.current = null
-          run?.()
-        }}
-        title="Commands"
-        description="Search for an action, and run it."
-      >
-        {/* The dialog is only the frame: the list needs its own Command. */}
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(isOpen) => {
+        if (isOpen) return
+        const run = pending.current
+        pending.current = null
+        run?.()
+      }}
+      title="Commands"
+      description="Search for an action, and run it."
+    >
+      {/* The dialog is only the frame: the list needs its own Command. */}
+      {/* Exclusive: the page's shortcuts sleep while the palette is open. */}
+      <HotkeysProvider scope={scope} exclusive>
         <Command>
           <CommandInput placeholder="Type a command…" />
           <CommandList className="max-h-[min(26rem,70vh)]">
@@ -130,26 +153,33 @@ export function CommandPalette({
               <Fragment key={heading}>
                 {i > 0 && <CommandSeparator />}
                 <CommandGroup heading={heading}>
-                  {actions.map(({ label, icon: Icon, run, keys, disabled }) => (
-                    <CommandItem
-                      key={label}
-                      disabled={disabled}
-                      onSelect={() => {
-                        pending.current = run
-                        onOpenChange(false)
-                      }}
-                    >
-                      <Icon />
-                      {label}
-                      {keys && <CommandShortcut>{keys}</CommandShortcut>}
-                    </CommandItem>
-                  ))}
+                  {actions.map(
+                    ({ label, icon: Icon, run, hotkey, disabled }) => (
+                      <CommandItem
+                        key={label}
+                        disabled={disabled}
+                        onSelect={() => {
+                          pending.current = run
+                          onOpenChange(false)
+                        }}
+                      >
+                        <Icon />
+                        {label}
+                        {hotkey && hotkeys[hotkey].hotkey && (
+                          // In CommandShortcut, so the item hides its check for it.
+                          <CommandShortcut className="tracking-normal">
+                            <Keys hotkey={hotkeys[hotkey].hotkey} />
+                          </CommandShortcut>
+                        )}
+                      </CommandItem>
+                    )
+                  )}
                 </CommandGroup>
               </Fragment>
             ))}
           </CommandList>
         </Command>
-      </CommandDialog>
-    </>
+      </HotkeysProvider>
+    </CommandDialog>
   )
 }
