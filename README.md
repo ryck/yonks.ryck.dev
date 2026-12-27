@@ -4,7 +4,7 @@ A web version of [Yonks](https://yonks.app), the day counter: add events with an
 
 - Past dates count up (`← since`), future dates count down (`until →`).
 - Units: minutes, hours, days, weeks, months, years, or combined (`2 years, 3 months, 5 days`).
-- One-tap suggestions: Christmas, New Year, Easter, the Moon landing and more.
+- One-tap suggestions, on `/suggestions` and in the empty state: Christmas, New Year, Easter, the Moon landing and more.
 - Everything is kept in `localStorage`: it stays in your browser between visits, and nothing leaves it.
 
 Built like the other ryck.dev project sites ([dotfiles](https://dotfiles.ryck.dev), [trmnl-x](https://trmnl-x.ryck.dev)): TanStack Start prerendered to static HTML, Tailwind v4 and shadcn/ui (`base-nova`), deployed on Vercel. The emoji picker is [reUI](https://reui.io)'s `c-emoji-picker-1`.
@@ -36,4 +36,4 @@ pnpm build && pnpm images
 - `src/lib/store.ts`: the `localStorage` store, synced across tabs; `src/lib/events.ts` the event type and its validation.
 - `src/lib/colors.ts`: the card gradients.
 - `src/data/suggestions.ts`: the suggested events, with dates worked out from today.
-- `src/components/yonks/`: the card, the add/edit dialog (with its live preview) and the suggestions.
+- `src/components/yonks/`: the card, the add/edit dialog (with its live preview) and the suggestions card, shared by the empty state and `/suggestions`.

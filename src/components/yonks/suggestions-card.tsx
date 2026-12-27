@@ -1,0 +1,65 @@
+import type { ReactNode } from "react"
+
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { type Suggestion, SUGGESTIONS, toDraft } from "@/data/suggestions"
+import { useEvents } from "@/hooks/use-events"
+import { useNow } from "@/hooks/use-now"
+import { addEvent } from "@/lib/store"
+
+import { Suggestions } from "./suggestions"
+
+function addSuggestion(suggestion: Suggestion) {
+  addEvent(toDraft(suggestion, new Date()))
+}
+
+/**
+ * The suggestions in a card, with a title, a line under it and an action at
+ * the top right. The home page's empty state and /suggestions both use it.
+ */
+export function SuggestionsCard({
+  title,
+  description,
+  action,
+  className,
+}: {
+  title: string
+  description: string
+  action?: ReactNode
+  className?: string
+}) {
+  const events = useEvents()
+  const now = useNow(60_000)
+  const added = new Set(
+    (events ?? []).flatMap((e) => (e.suggestion ? [e.suggestion] : []))
+  )
+  const allAdded = SUGGESTIONS.every((s) => added.has(s.id))
+
+  return (
+    <Card className={className}>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      {/* Nothing until storage has been read, so added ones never flash. */}
+      {events && (
+        <CardContent>
+          {allAdded ? (
+            <p className="text-sm text-muted-foreground">
+              You’ve added every suggestion.
+            </p>
+          ) : (
+            <Suggestions added={added} now={now} onAdd={addSuggestion} />
+          )}
+        </CardContent>
+      )}
+    </Card>
+  )
+}

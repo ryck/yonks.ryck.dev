@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router"
 
+import { navLink, navLinkActive } from "@/lib/link"
 import { ThemeToggle } from "./theme-toggle"
 import { Wordmark } from "./wordmark"
 
@@ -22,6 +23,13 @@ export function SiteHeader() {
           render a Button as an anchor.
         */}
         <nav className="flex items-center gap-3 font-mono text-xs text-muted-foreground max-[359px]:gap-1.5 sm:gap-6 sm:text-sm">
+          <Link
+            to="/suggestions"
+            className={navLink}
+            activeProps={{ className: navLinkActive }}
+          >
+            Suggestions
+          </Link>
           <ThemeToggle />
         </nav>
       </div>
