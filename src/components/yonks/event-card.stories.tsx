@@ -120,10 +120,10 @@ export const LongCountOnAPhone: Story = {
     })
     // Every part of the count stays clear of the menu, so none of it is cut.
     const edge = menu.getBoundingClientRect().left
-    const rights = [...count.querySelectorAll("span")].map(
-      (part) => part.getBoundingClientRect().right
-    )
-    await expect(Math.max(...rights)).toBeLessThanOrEqual(edge)
+    // The text's own box, not the button's: the button fills its column.
+    const text = document.createRange()
+    text.selectNodeContents(count)
+    await expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(edge)
   },
 }
 
@@ -150,7 +150,7 @@ export const LongYearlyTitleOnAPhone: Story = {
     const ordinal = canvas.getByText("· 70th")
     await expect(ordinal).toBeVisible()
     // On the card, not cut off at its edge.
-    const card = canvasElement.querySelector("article")!.getBoundingClientRect()
+    const card = canvas.getByRole("article").getBoundingClientRect()
     await expect(ordinal.getBoundingClientRect().right).toBeLessThanOrEqual(
       card.right
     )

@@ -37,6 +37,11 @@ const NINE = [
 ]
 
 // The desktop device says it's Windows, so Mod+K is Ctrl+K, on any machine.
+
+/** An element's background colour, read in the page. */
+const background = (element: Element) =>
+  getComputedStyle(element).backgroundColor
+
 test.describe("keyboard", () => {
   // Single keys need a keyboard.
   test.skip(({ isMobile }) => isMobile)
@@ -101,7 +106,7 @@ test.describe("keyboard", () => {
     await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
     await page.keyboard.press("Control+k")
     await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
-    const selected = page.locator("[cmdk-item][data-selected=true]")
+    const selected = page.getByRole("option", { selected: true })
     await expect(selected).toContainText("New event")
     await page.keyboard.press("ArrowDown")
     await expect(selected).toContainText("Suggestions")
@@ -146,13 +151,10 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Control+k")
     await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
     await page.keyboard.press("ArrowDown")
-    const [item, popup] = await page.evaluate(() => [
-      getComputedStyle(
-        document.querySelector("[cmdk-item][data-selected=true]")!
-      ).backgroundColor,
-      getComputedStyle(document.querySelector("[data-slot=dialog-content]")!)
-        .backgroundColor,
-    ])
+    const item = await page
+      .getByRole("option", { selected: true })
+      .evaluate(background)
+    const popup = await page.getByRole("dialog").evaluate(background)
     expect(item).not.toBe(popup)
   })
 
@@ -208,17 +210,17 @@ test.describe("keyboard", () => {
 
   test("/ searches, Esc clears", async ({ page }) => {
     await seed(page, NINE)
-    await expect(page.locator("main li")).toHaveCount(9)
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(9)
     await page.keyboard.press("/")
     const search = page.getByRole("searchbox", { name: "Search events" })
     await expect(search).toBeFocused()
     await search.fill("cafe")
-    await expect(page.locator("main li")).toHaveCount(1)
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1)
     await search.fill("zebra")
     await expect(page.getByText("No events match “zebra”.")).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(search).toHaveValue("")
-    await expect(page.locator("main li")).toHaveCount(9)
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(9)
     await page.keyboard.press("Escape")
     await expect(search).not.toBeFocused()
   })
@@ -226,7 +228,7 @@ test.describe("keyboard", () => {
 
 test("search shows from nine events on", async ({ page }) => {
   await seed(page, NINE.slice(0, 8))
-  await expect(page.locator("main li")).toHaveCount(8)
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(8)
   await expect(page.getByRole("searchbox")).toHaveCount(0)
   await seed(page, NINE)
   await expect(
@@ -238,7 +240,9 @@ test("the undo toast shows the event's emoji", async ({ page }) => {
   await addSuggestions(page, "Christmas")
   await openMenu(page, "Christmas")
   await page.getByRole("menuitem", { name: "Delete" }).click()
-  const toast = page.locator("[data-sonner-toast]")
+  const toast = page
+    .getByRole("region", { name: /Notifications/ })
+    .getByRole("listitem")
   await expect(toast).toContainText("🎄")
   await expect(toast).toContainText("Deleted “Christmas”")
 })

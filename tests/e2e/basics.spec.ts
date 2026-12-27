@@ -12,7 +12,7 @@ test("a first visit gets the intro and the suggestions", async ({ page }) => {
 
 test("a suggestion becomes an event, and takes you home", async ({ page }) => {
   await addSuggestions(page, "Moon landing")
-  const card = page.locator("main li").first()
+  const card = page.getByRole("main").getByRole("listitem").first()
   await expect(card).toContainText("Moon landing")
   await expect(card).toContainText(/since/i)
   // The intro is for a first visit only.
@@ -22,7 +22,7 @@ test("a suggestion becomes an event, and takes you home", async ({ page }) => {
 test("events stay after a reload", async ({ page }) => {
   await addSuggestions(page, "Christmas")
   await page.reload()
-  await expect(page.locator("main li")).toHaveCount(1)
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1)
   // No flash of the first-visit content for someone with events.
   await expect(page.getByText("Nothing counted yet")).toHaveCount(0)
 })
@@ -30,7 +30,7 @@ test("events stay after a reload", async ({ page }) => {
 test("a saved count opens in every other unit", async ({ page }) => {
   await addSuggestions(page, "Moon landing")
   await page.getByRole("button", { name: /in other units/ }).click()
-  const popover = page.locator("[data-slot=popover-content]")
+  const popover = page.getByRole("dialog")
   await expect(popover).toContainText("Since Moon landing")
   await expect(popover).toContainText("minutes")
   await expect(popover).toContainText("weeks")
@@ -47,15 +47,23 @@ test("an event can be edited and deleted", async ({ page }) => {
   const dialog = page.getByRole("dialog")
   await dialog.getByRole("textbox", { name: "Title" }).fill("Xmas")
   await dialog.getByRole("button", { name: "Save" }).click()
-  await expect(page.locator("main li").first()).toContainText("Xmas")
+  await expect(
+    page.getByRole("main").getByRole("listitem").first()
+  ).toContainText("Xmas")
 
   await openMenu(page, "Xmas")
   await page.getByRole("menuitem", { name: "Delete" }).click()
-  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(0)
+  await expect(
+    page.getByRole("listitem").getByRole("heading", { name: "Xmas" })
+  ).toHaveCount(0)
 
   // Undo brings it back, and it stays back.
   await page.getByRole("button", { name: "Undo" }).click()
-  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(1)
+  await expect(
+    page.getByRole("listitem").getByRole("heading", { name: "Xmas" })
+  ).toHaveCount(1)
   await page.reload()
-  await expect(page.locator("main li .p-name", { hasText: "Xmas" })).toHaveCount(1)
+  await expect(
+    page.getByRole("listitem").getByRole("heading", { name: "Xmas" })
+  ).toHaveCount(1)
 })

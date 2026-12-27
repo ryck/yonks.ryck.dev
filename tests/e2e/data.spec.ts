@@ -19,7 +19,7 @@ test("export, then import into an empty browser", async ({ page }, info) => {
   await page.getByRole("menuitem", { name: "Import events" }).click()
   await (await chooser).setFiles(file)
   await expect(page.getByText("Imported 2 events.")).toBeVisible()
-  await expect(page.locator("main li")).toHaveCount(2)
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(2)
 })
 
 test("a file that isn't a backup is refused", async ({ page }, info) => {
@@ -61,7 +61,7 @@ test("a share link offers its event", async ({ browser, page }) => {
     "Moon landing"
   )
   await dialog.getByRole("button", { name: "Add event" }).click()
-  await expect(other.locator("main li")).toHaveCount(1)
+  await expect(other.getByRole("main").getByRole("listitem")).toHaveCount(1)
   expect(new URL(other.url()).hash).toBe("")
   await other.close()
 })
@@ -81,7 +81,7 @@ test("works offline after one visit", async ({ page, context }) => {
     page.getByRole("heading", { name: "Suggestions." })
   ).toBeVisible()
   await page.goto("/")
-  await expect(page.locator("main li")).toHaveCount(1)
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1)
 })
 
 test("a shared birthday stays on its day in another timezone", async ({

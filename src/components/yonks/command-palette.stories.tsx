@@ -49,11 +49,10 @@ export const SelectionInDarkMode: Story = {
     const input = within(dialog).getByPlaceholderText("Type a command…")
     await waitFor(() => expect(input).toHaveFocus())
     await userEvent.keyboard("{ArrowDown}{ArrowDown}")
-    const selected = dialog.querySelector("[data-selected=true]")!
+    const selected = within(dialog).getByRole("option", { selected: true })
     await expect(selected).toHaveTextContent("Import events")
-    const surface = dialog.querySelector("[data-slot=dialog-content]") ?? dialog
     await expect(getComputedStyle(selected).backgroundColor).not.toBe(
-      getComputedStyle(surface).backgroundColor
+      getComputedStyle(dialog).backgroundColor
     )
   },
 }

@@ -10,10 +10,11 @@ test("a new event, through the dialog", async ({ page }) => {
 
   // Date: the calendar's month and year dropdowns, then a day.
   await dialog.getByRole("button", { name: "Date" }).click()
-  const calendar = page.locator("[data-slot=calendar]")
-  await calendar.getByRole("combobox").nth(1).selectOption("2030")
-  await calendar.getByRole("combobox").first().selectOption({ label: "Mar" })
-  await calendar.getByRole("button", { name: /March 15/ }).click()
+  await page.getByRole("combobox", { name: /year/i }).selectOption("2030")
+  await page
+    .getByRole("combobox", { name: /month/i })
+    .selectOption({ label: "Mar" })
+  await page.getByRole("button", { name: /March 15/ }).click()
 
   // Unit: the searchable list.
   await dialog
@@ -28,7 +29,7 @@ test("a new event, through the dialog", async ({ page }) => {
   await dialog.getByRole("button", { name: "Add event" }).click()
   await expect(dialog).toHaveCount(0)
 
-  const card = page.locator("main li").first()
+  const card = page.getByRole("main").getByRole("listitem").first()
   await expect(card).toContainText("Launch day")
   await expect(card).toContainText("weeks")
   await expect(card).toContainText(/until/i)
