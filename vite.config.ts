@@ -1,9 +1,38 @@
 import { fileURLToPath } from "node:url"
 
-import { defineConfig } from "vite"
+import { createHash } from "node:crypto"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { type Plugin, defineConfig } from "vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
+
+/**
+ * Names the service worker's cache after the build: `__BUILD__` in sw.js
+ * becomes a hash of the client bundle's file names, which carry content
+ * hashes. Same code, same cache; new code, a new cache, and sw.js changes, so
+ * browsers install the new worker and it clears the old cache.
+ */
+function stampServiceWorker(): Plugin {
+  return {
+    name: "yonks:stamp-service-worker",
+    apply: "build",
+    writeBundle(options, bundle) {
+      if (this.environment.name !== "client" || !options.dir) return
+      const file = join(options.dir, "sw.js")
+      if (!existsSync(file)) return
+      const build = createHash("sha256")
+        .update(Object.keys(bundle).toSorted().join("\n"))
+        .digest("hex")
+        .slice(0, 10)
+      writeFileSync(
+        file,
+        readFileSync(file, "utf8").replaceAll("__BUILD__", build)
+      )
+    },
+  }
+}
 
 const config = defineConfig({
   resolve: {
@@ -37,6 +66,7 @@ const config = defineConfig({
     ],
   },
   plugins: [
+    stampServiceWorker(),
     tailwindcss(),
     // Prerendered to static HTML rather than server-rendered. Every route reads
     // from a TS module in src/data — there is no request-time data anywhere, so

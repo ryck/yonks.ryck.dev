@@ -1,6 +1,8 @@
 // yonks' service worker: the site works offline once it has been visited.
 // The events never pass through here; they live in localStorage.
-const CACHE = "yonks-v1"
+// Stamped per build (vite.config.ts, stampServiceWorker): a new build gets a
+// new cache, and `activate` clears the old one.
+const CACHE = "yonks-__BUILD__"
 
 // Every page, so each works offline even if only another was visited.
 const PAGES = ["/", "/suggestions"]
