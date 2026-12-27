@@ -104,7 +104,6 @@ export function EventCard({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {c ? (
             <p
-              aria-label={c.value}
               className={cn(
                 "flex flex-wrap items-baseline gap-x-[0.3em] leading-tight font-semibold tracking-tight tabular-nums",
                 countSize(c.parts)
@@ -112,9 +111,9 @@ export function EventCard({
             >
               {c.parts.map((p) => (
                 <span key={p.unit} className="whitespace-nowrap">
-                  {p.n}
+                  {p.n}{" "}
                   {/* Units in proportion to the figure, whatever its size. */}
-                  <span className="ml-[0.2em] text-[0.6em] font-medium text-white/85">
+                  <span className="text-[0.6em] font-medium text-white/85">
                     {p.unit}
                   </span>
                 </span>
