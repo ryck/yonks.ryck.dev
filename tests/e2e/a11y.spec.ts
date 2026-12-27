@@ -36,3 +36,24 @@ test("the dialog has none", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible()
   expect(await serious(page)).toEqual([])
 })
+
+test.describe("in dark mode", () => {
+  test.use({ colorScheme: "dark" })
+
+  test("the pages and the dialog have none either", async ({ page }) => {
+    await addSuggestions(page, "Christmas", "Moon landing")
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.classList.contains("dark"))
+      )
+      .toBe(true)
+    expect(await serious(page)).toEqual([])
+    await page.getByRole("button", { name: "New", exact: true }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    expect(await serious(page)).toEqual([])
+    await page.keyboard.press("Escape")
+    await page.goto("/suggestions")
+    await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+    expect(await serious(page)).toEqual([])
+  })
+})

@@ -99,9 +99,10 @@ function DirectionBadge({
 }
 
 /** One size for every count, so cards look alike and nothing shifts as a
-    count grows or the unit changes. */
+    count grows or the unit changes: a step smaller on a narrow card (by
+    container query, so a phone's single column and a tablet's two agree). */
 const COUNT_CLASS =
-  "flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
+  "flex flex-wrap items-baseline gap-x-[0.3em] text-2xl leading-tight font-semibold tracking-tight tabular-nums @xs:text-3xl"
 
 /** A count as the card shows it: "1,486,080 minutes", "2 years 3 months 5 days". */
 function spell(c: Count): string {
@@ -186,7 +187,9 @@ export function EventCard({
         // "2 years 3 months" to screen readers and to copy and paste.
         <Fragment key={p.unit}>
           {i > 0 && " "}
-          <span className="whitespace-nowrap">
+          {/* Figure and unit together; if even that won't fit, the unit
+              drops under the figure rather than running off the card. */}
+          <span className="inline-flex flex-wrap items-baseline gap-x-[0.3em]">
             {/* A figure that changes slides up to its new value. */}
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -219,7 +222,7 @@ export function EventCard({
       />
       {/* Two rows: the emoji beside the count, and the since/until badge
           beside the title, so the badge lines up with the title. */}
-      <div className="relative grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
+      <div className="@container relative grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1">
         <span aria-hidden className="justify-self-center text-5xl leading-none">
           {event.emoji}
         </span>
@@ -321,9 +324,17 @@ export function EventCard({
             <DirectionBadge direction={when.today ? "today" : c.direction} />
           )}
         </span>
-        <h3 className="truncate text-lg font-medium text-white/85">
-          <span className="p-name">{title}</span>
-          {nth && <span className="text-white/65"> · {nth}</span>}
+        {/* Two lines of title before it's cut; the ordinal stays outside the
+            cut, so a long yearly title keeps its "· 70th". */}
+        <h3 className="flex min-w-0 items-baseline-last gap-x-1.5 text-lg leading-snug font-medium text-white/85">
+          <span className="p-name line-clamp-2 min-w-0 break-words">
+            {title}
+          </span>
+          {nth && (
+            <span className="shrink-0 whitespace-nowrap text-white/65">
+              · {nth}
+            </span>
+          )}
         </h3>
         {/* For microformats (h-event) and screen readers: the date, and the
             notes, which otherwise show only in the menu. */}
