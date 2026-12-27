@@ -7,7 +7,7 @@ const event: YonkEvent = {
   id: "a",
   emoji: "🎉",
   title: "Party",
-  date: "2027-01-01T00:00:00.000Z",
+  date: "2027-01-01T00:00:00",
   unit: "days",
   color: "sky",
   createdAt: "2026-12-27T00:00:00.000Z",

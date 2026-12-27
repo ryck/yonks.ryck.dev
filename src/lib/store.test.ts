@@ -14,7 +14,7 @@ const event = (id: string, title = id): YonkEvent => ({
   id,
   emoji: "🎉",
   title,
-  date: "2027-01-01T00:00:00.000Z",
+  date: "2027-01-01T00:00:00",
   unit: "days",
   color: "sky",
   createdAt: "2026-12-27T00:00:00.000Z",

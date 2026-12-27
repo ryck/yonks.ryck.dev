@@ -6,7 +6,7 @@ import { decodeShare, shareUrl } from "./share"
 const draft: EventDraft = {
   emoji: "🎂",
   title: "Mum’s 70th",
-  date: "2027-05-04T00:00:00.000Z",
+  date: "2027-05-04T00:00:00",
   unit: "days",
   color: "#a1b2c3",
   notes: "Cake & café",

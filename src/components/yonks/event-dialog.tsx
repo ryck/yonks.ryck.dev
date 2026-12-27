@@ -59,7 +59,13 @@ import {
   gradient,
   isCustomColor,
 } from "@/lib/colors"
-import { type EventDraft, UNITS, UNIT_LABELS, type Unit } from "@/lib/events"
+import {
+  type EventDraft,
+  UNITS,
+  UNIT_LABELS,
+  type Unit,
+  toLocalIso,
+} from "@/lib/events"
 import { cn } from "cn"
 
 import { EventCard } from "./event-card"
@@ -174,7 +180,7 @@ function EventForm({
   const draft: EventDraft = {
     emoji,
     title: title.trim(),
-    date: day ? combine(day, time).toISOString() : "",
+    date: day ? toLocalIso(combine(day, time)) : "",
     unit,
     color,
     notes: notes.trim() || undefined,

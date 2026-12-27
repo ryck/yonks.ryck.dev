@@ -15,9 +15,16 @@ export default defineConfig({
     baseURL: "http://localhost:4799",
     trace: "retain-on-failure",
   },
+  // In zones either side of UTC, so dates must follow the browser's.
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], timezoneId: "Pacific/Auckland" },
+    },
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"], timezoneId: "America/Los_Angeles" },
+    },
   ],
   webServer: {
     command: "pnpm preview --port 4799 --strictPort",

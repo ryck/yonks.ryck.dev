@@ -8,7 +8,7 @@ const local = (y: number, m: number, d: number, h = 0) =>
   new Date(y, m - 1, d, h)
 
 const birthday = {
-  date: local(1956, 5, 4).toISOString(),
+  date: "1956-05-04T00:00:00",
   repeat: "yearly" as const,
 }
 

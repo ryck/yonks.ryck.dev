@@ -1,5 +1,5 @@
 import type { ColorKey } from "@/lib/colors"
-import type { EventDraft, Unit } from "@/lib/events"
+import { type EventDraft, type Unit, toLocalIso } from "@/lib/events"
 
 export type Suggestion = {
   id: string
@@ -17,7 +17,11 @@ export type Suggestion = {
   date: SuggestionDate
 }
 
-/** Works a date out from `now`; `fixed` is set for a date that never moves. */
+/**
+ * Works a date out from `now`; `fixed` is set for a date that never moves.
+ * A moment, like a launch, has its timezone, so it shows at its local time
+ * here; a day known only as a day has none, so it's that day everywhere.
+ */
 export type SuggestionDate = ((now: Date) => Date) & { fixed?: string }
 
 /** The next time month/day comes round, at local midnight. */
@@ -215,7 +219,7 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Halley’s Comet returns",
     unit: "years",
     color: "indigo",
-    date: fixed("2061-07-28T00:00:00Z"),
+    date: fixed("2061-07-28T00:00:00"),
   },
   {
     id: "year-start",
@@ -287,7 +291,7 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "The Berlin Wall fell",
     unit: "combined",
     color: "slate",
-    date: fixed("1989-11-09T00:00:00+01:00"),
+    date: fixed("1989-11-09T00:00:00"),
   },
   {
     id: "hubble",
@@ -303,7 +307,7 @@ export const SUGGESTIONS: Suggestion[] = [
     title: "Wikipedia",
     unit: "days",
     color: "slate",
-    date: fixed("2001-01-15T00:00:00Z"),
+    date: fixed("2001-01-15T00:00:00"),
   },
   {
     id: "bitcoin",
@@ -335,7 +339,7 @@ export function toDraft(suggestion: Suggestion, now: Date): EventDraft {
   return {
     emoji: suggestion.emoji,
     title: suggestion.title,
-    date: suggestion.date(now).toISOString(),
+    date: toLocalIso(suggestion.date(now)),
     unit: suggestion.unit,
     color: suggestion.color,
     ...(suggestion.repeat && { repeat: suggestion.repeat }),

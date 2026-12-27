@@ -12,5 +12,11 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     // Explicit imports from "vitest" in every file, as in the sibling sites.
     globals: false,
+    // Every test runs twice, in zones on either side of UTC, so nothing
+    // that leans on UTC (or on the machine's zone) passes by luck.
+    projects: ["Pacific/Auckland", "America/Los_Angeles"].map((zone) => ({
+      extends: true,
+      test: { name: zone, env: { TZ: zone } },
+    })),
   },
 })

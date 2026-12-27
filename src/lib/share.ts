@@ -1,4 +1,4 @@
-import { type EventDraft, isEventDraft } from "./events"
+import { type EventDraft, isEventDraft, localDate } from "./events"
 import { site } from "./site"
 
 /** The fragment a share link carries, after `#`: it never reaches a server. */
@@ -49,7 +49,7 @@ export function decodeShare(hash: string): EventDraft | null {
     return {
       emoji,
       title,
-      date,
+      date: localDate(date),
       unit,
       color,
       ...(notes && { notes }),

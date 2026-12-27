@@ -26,7 +26,11 @@ export type YonkEvent = {
   id: string
   emoji: string
   title: string
-  /** ISO 8601, with the time. */
+  /**
+   * A wall-clock time with no timezone, "2027-05-04T00:00:00", read in the
+   * browser's own (see `toLocalIso`): a birthday is the 4th of May wherever
+   * it's opened.
+   */
   date: string
   unit: Unit
   color: EventColor
@@ -39,6 +43,33 @@ export type YonkEvent = {
 }
 
 export type EventDraft = Omit<YonkEvent, "id" | "createdAt">
+
+const pad = (n: number) => String(n).padStart(2, "0")
+
+/** `date` as wall-clock time in this browser's timezone: "2027-05-04T09:30:00". */
+export function toLocalIso(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
+
+/**
+ * A stored date as wall-clock time. Dates saved before this carried a
+ * timezone ("…Z"): they become the time they showed in this browser. A bare
+ * day gets midnight, as JavaScript would read it as UTC otherwise.
+ */
+export function localDate(value: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00:00`
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)) {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? value : toLocalIso(date)
+  }
+  return value
+}
+
+/** An event with its date as wall-clock time. */
+export function withLocalDate<T extends { date: string }>(event: T): T {
+  const date = localDate(event.date)
+  return date === event.date ? event : { ...event, date }
+}
 
 function isString(value: unknown): value is string {
   return typeof value === "string"
@@ -72,7 +103,9 @@ export function parseEvents(raw: string | null): YonkEvent[] {
   if (!raw) return []
   try {
     const data: unknown = JSON.parse(raw)
-    return Array.isArray(data) ? data.filter(isYonkEvent) : []
+    return Array.isArray(data)
+      ? data.filter(isYonkEvent).map(withLocalDate)
+      : []
   } catch {
     return []
   }

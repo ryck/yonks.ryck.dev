@@ -1,4 +1,4 @@
-import { type YonkEvent, isYonkEvent } from "./events"
+import { type YonkEvent, isYonkEvent, withLocalDate } from "./events"
 
 /** What Export writes: the events, labelled so Import can tell its own. */
 export type Backup = {
@@ -33,7 +33,7 @@ export function fromBackup(text: string): YonkEvent[] | null {
       ? ((data as Backup).events as unknown[])
       : null
   if (!list) return null
-  const events = list.filter(isYonkEvent)
+  const events = list.filter(isYonkEvent).map(withLocalDate)
   return events.length === 0 && list.length > 0 ? null : events
 }
 

@@ -83,3 +83,50 @@ test("works offline after one visit", async ({ page, context }) => {
   await page.goto("/")
   await expect(page.locator("main li")).toHaveCount(1)
 })
+
+test("a shared birthday stays on its day in another timezone", async ({
+  browser,
+}) => {
+  const sender = await browser.newContext({ timezoneId: "Pacific/Auckland" })
+  await sender.grantPermissions(["clipboard-read", "clipboard-write"])
+  const page = await sender.newPage()
+  await page.goto("/")
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "yonks:events",
+      JSON.stringify([
+        {
+          id: "b",
+          emoji: "🎂",
+          title: "Mum’s birthday",
+          date: "2030-05-04T00:00:00",
+          unit: "days",
+          color: "coral",
+          createdAt: new Date().toISOString(),
+        },
+      ])
+    )
+  })
+  await page.reload()
+  await openMenu(page, "Mum’s birthday")
+  await expect(
+    page.getByRole("menuitem", { name: /Sat, 4 May 2030$/ })
+  ).toBeVisible()
+  await page.keyboard.press("Escape")
+  await openMenu(page, "Mum’s birthday")
+  await page.getByRole("menuitem", { name: "Copy share link" }).click()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+
+  const recipient = await browser.newContext({
+    timezoneId: "America/Los_Angeles",
+  })
+  const other = await recipient.newPage()
+  await other.goto(`/${new URL(link).hash}`)
+  await other.getByRole("button", { name: "Add event" }).click()
+  await openMenu(other, "Mum’s birthday")
+  await expect(
+    other.getByRole("menuitem", { name: /Sat, 4 May 2030$/ })
+  ).toBeVisible()
+  await sender.close()
+  await recipient.close()
+})
