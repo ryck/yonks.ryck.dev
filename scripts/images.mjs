@@ -2,7 +2,8 @@
  * Renders the share images into `public/`:
  * - og.gif, and og.mp4 with the same frames for apps that only animate
  *   `og:video` (Telegram): the text alone, then three event cards rising into place
- *   one after another, as the site's lists bring cards in.
+ *   one after another, as the site's lists bring cards in, held, then
+ *   reversed back to the text: a seamless loop.
  * - apple-touch-icon.png, icon-192.png and icon-512.png: the mark on
  *   the dark page colour, padded for maskable icons.
  *
@@ -78,14 +79,16 @@ const html = readFileSync(TEMPLATE, "utf8")
   .replace("FONT_MONO", findFont("jetbrains-mono-latin-wght-normal"))
 
 /**
- * Frames as [time, seconds shown]: the text alone, the cards coming in, then
- * the finished card held. og.png is the finished card, rendered on its own.
+ * Frames as [time, seconds shown], a perfect loop: the text alone, the cards
+ * coming in, the finished card held, then the entrance played backwards to
+ * the text alone again, where the loop starts over. og.png is the finished
+ * card, rendered on its own.
  */
-const frames = [[0, LEAD]]
+const entrance = []
 for (let step = 1; step < ENTER * FPS; step++) {
-  frames.push([step / FPS, 1 / FPS])
+  entrance.push([step / FPS, 1 / FPS])
 }
-frames.push([DONE, HOLD])
+const frames = [[0, LEAD], ...entrance, [DONE, HOLD], ...entrance.toReversed()]
 
 const browser = await chromium.launch()
 const dir = mkdtempSync(join(tmpdir(), "og-gif-"))
@@ -154,9 +157,9 @@ try {
     "-an",
     resolve(PUBLIC, "og.mp4"),
   ])
-  // A still for anything that wants a PNG: the finished card, the last frame.
+  // A still for anything that wants a PNG: the finished card, the held frame.
   execFileSync("cp", [
-    join(dir, `${frames.length - 1}.png`),
+    join(dir, `${frames.findIndex(([time]) => time === DONE)}.png`),
     resolve(PUBLIC, "og.png"),
   ])
 } finally {
