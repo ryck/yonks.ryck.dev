@@ -20,6 +20,17 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  TimePicker,
+  TimePickerContent,
+  TimePickerHour,
+  TimePickerInput,
+  TimePickerInputGroup,
+  TimePickerLabel,
+  TimePickerMinute,
+  TimePickerSeparator,
+  TimePickerTrigger,
+} from "@/components/ui/time-picker"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useNow } from "@/hooks/use-now"
 import { COLORS, COLOR_KEYS, type ColorKey, gradient } from "@/lib/colors"
@@ -93,6 +104,12 @@ export function EventDialog({
   )
 }
 
+/** The card as it will look, counting live. */
+function LivePreview({ event }: { event: EventDraft }) {
+  const now = useNow(1000)
+  return <EventCard event={event} now={now} />
+}
+
 function EventForm({
   initial,
   onSave,
@@ -104,7 +121,10 @@ function EventForm({
 }) {
   const start = initial ?? BLANK
   const startDate = start.date ? new Date(start.date) : undefined
-  const now = useNow(1000)
+  // Fixed for the form; only the preview ticks. Re-rendering the form each
+  // second remounted the calendar's month and year dropdowns (shadcn's
+  // Calendar defines its parts inline), which shut them as they opened.
+  const [now] = useState(() => new Date())
   const ids = useId()
 
   const [emoji, setEmoji] = useState(start.emoji)
@@ -150,7 +170,7 @@ function EventForm({
       </DialogHeader>
 
       {/* The preview, live with every change below. */}
-      <EventCard event={draft} now={now} />
+      <LivePreview event={draft} />
 
       <div className="grid grid-cols-[auto_1fr] gap-3">
         <div className="grid gap-2">
@@ -215,16 +235,25 @@ function EventForm({
             </PopoverContent>
           </Popover>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor={`${ids}-time`}>Time</Label>
-          <Input
-            id={`${ids}-time`}
-            type="time"
-            value={time}
-            onChange={(e) => setTime(e.target.value || "00:00")}
-            className="w-28 [&::-webkit-calendar-picker-indicator]:hidden"
-          />
-        </div>
+        {/* 24-hour, like the dates. */}
+        <TimePicker
+          value={time}
+          onValueChange={(value) => setTime(value || "00:00")}
+          locale="en-GB"
+          className="grid gap-2"
+        >
+          <TimePickerLabel>Time</TimePickerLabel>
+          <TimePickerInputGroup className="w-28">
+            <TimePickerInput segment="hour" />
+            <TimePickerSeparator />
+            <TimePickerInput segment="minute" />
+            <TimePickerTrigger />
+          </TimePickerInputGroup>
+          <TimePickerContent>
+            <TimePickerHour />
+            <TimePickerMinute />
+          </TimePickerContent>
+        </TimePicker>
       </div>
 
       <div className="grid gap-2">
