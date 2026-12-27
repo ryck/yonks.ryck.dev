@@ -1,7 +1,9 @@
+import { Link } from "@tanstack/react-router"
 import {
   ChevronDownIcon,
   DownloadIcon,
   PlusIcon,
+  SparklesIcon,
   UploadIcon,
 } from "lucide-react"
 import { type ChangeEvent, useRef } from "react"
@@ -13,6 +15,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { backupFileName, fromBackup, toBackup } from "@/lib/backup"
@@ -73,7 +76,8 @@ function useImport() {
 }
 
 /**
- * New, the main action, split from a chevron that opens Import and Export:
+ * New, the main action, split from a chevron that opens Suggestions, Import
+ * and Export:
  * one control wherever an event can be added. Export needs events to save.
  */
 export function NewButtonGroup({
@@ -94,11 +98,17 @@ export function NewButtonGroup({
       <ButtonGroupSeparator className="bg-primary-foreground/30" />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button size="icon" aria-label="Import or export events" />}
+          render={<Button size="icon" aria-label="More ways to add" />}
         >
           <ChevronDownIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
+          {/* A link: it navigates. */}
+          <DropdownMenuItem render={<Link to="/suggestions" />}>
+            <SparklesIcon />
+            Suggestions
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={picker.open}>
             <UploadIcon />
             Import events

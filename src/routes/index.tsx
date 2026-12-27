@@ -1,10 +1,8 @@
-import { Link, createFileRoute } from "@tanstack/react-router"
-import { SparklesIcon } from "lucide-react"
+import { createFileRoute } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
 import { useMemo, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
-import { buttonVariants } from "@/components/ui/button"
 import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
@@ -91,17 +89,7 @@ function Home() {
         )}
 
         {sorted && sorted.length > 0 && (
-          <div className="flex justify-end gap-2">
-            <Link
-              to="/suggestions"
-              // Through cn(), as the Button component does: the outline
-              // variant's border colour only wins once tailwind-merge drops the
-              // base class's border-transparent.
-              className={cn(buttonVariants({ variant: "outline" }))}
-            >
-              <SparklesIcon />
-              Suggestions
-            </Link>
+          <div className="flex justify-end">
             <NewButtonGroup onNew={openNew} canExport />
           </div>
         )}
