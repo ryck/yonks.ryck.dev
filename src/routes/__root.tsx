@@ -8,6 +8,7 @@ import { NotFound } from "@/components/not-found"
 import { themeScript } from "@/components/theme-toggle"
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo"
 import { site } from "@/lib/site"
+import { hasEventsScript } from "@/lib/store"
 
 export const Route = createRootRoute({
   head: () => ({
@@ -51,6 +52,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: hasEventsScript }} />
       </head>
       <body>
         {/* Motion steps back for anyone who asks the system for less of it. */}

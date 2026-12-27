@@ -6,6 +6,14 @@ import { type EventDraft, type YonkEvent, parseEvents } from "./events"
  */
 const KEY = "yonks:events"
 
+/**
+ * Runs in <head>, before the page paints: marks <html> with
+ * `data-has-events` when storage holds any. The prerendered first-visit
+ * content (the introduction and the suggestions, there for crawlers) hides
+ * under it, so someone with events never sees it flash up and away.
+ */
+export const hasEventsScript = `(function(){try{var e=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"[]");if(Array.isArray(e)&&e.length)document.documentElement.setAttribute("data-has-events","")}catch(e){}})()`
+
 type Listener = () => void
 
 const listeners = new Set<Listener>()

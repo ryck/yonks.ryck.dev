@@ -13,6 +13,7 @@ import { useEvents } from "@/hooks/use-events"
 import { useNow } from "@/hooks/use-now"
 import { addEvent } from "@/lib/store"
 
+import { StaticSuggestions } from "./static-suggestions"
 import { Suggestions } from "./suggestions"
 
 function addSuggestion(suggestion: Suggestion) {
@@ -48,18 +49,19 @@ export function SuggestionsCard({
         <CardDescription>{description}</CardDescription>
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
-      {/* Nothing until storage has been read, so added ones never flash. */}
-      {events && (
-        <CardContent>
-          {allAdded ? (
-            <p className="text-sm text-muted-foreground">
-              You’ve added every suggestion.
-            </p>
-          ) : (
-            <Suggestions added={added} now={now} onAdd={addSuggestion} />
-          )}
-        </CardContent>
-      )}
+      {/* Placeholders with the names until storage has been read, so the
+          prerendered page has them and added ones never flash up. */}
+      <CardContent>
+        {!events ? (
+          <StaticSuggestions />
+        ) : allAdded ? (
+          <p className="text-sm text-muted-foreground">
+            You’ve added every suggestion.
+          </p>
+        ) : (
+          <Suggestions added={added} now={now} onAdd={addSuggestion} />
+        )}
+      </CardContent>
     </Card>
   )
 }

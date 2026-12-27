@@ -12,8 +12,11 @@ export type Suggestion = {
    * still to come, not a field, decides the group it shows in, so a fixed date
    * moves from "Upcoming" to "Since" once it has passed.
    */
-  date: (now: Date) => Date
+  date: SuggestionDate
 }
+
+/** Works a date out from `now`; `fixed` is set for a date that never moves. */
+export type SuggestionDate = ((now: Date) => Date) & { fixed?: string }
 
 /** The next time month/day comes round, at local midnight. */
 function nextAnnual(month: number, day: number) {
@@ -71,8 +74,8 @@ export function nextLeapDay(now: Date): Date {
   }
 }
 
-function fixed(iso: string) {
-  return () => new Date(iso)
+function fixed(iso: string): SuggestionDate {
+  return Object.assign(() => new Date(iso), { fixed: iso })
 }
 
 export const SUGGESTIONS: Suggestion[] = [
