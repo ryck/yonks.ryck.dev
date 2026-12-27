@@ -330,6 +330,9 @@ export function EventCard({
           <span className="p-name line-clamp-2 min-w-0 break-words">
             {title}
           </span>
+          {/* A real space, for screen readers and copying: flex drops it
+              from the layout, where the gap spaces them. */}
+          {nth && " "}
           {nth && (
             <span className="shrink-0 whitespace-nowrap text-white/65">
               · {nth}
