@@ -43,7 +43,8 @@
         // input-group.tsx focuses its input when the group is clicked.
         "jsx-a11y/no-noninteractive-element-interactions": "off",
         "react/exhaustive-effect-dependencies": "off",
-        "unicorn/no-array-sort": "off"
+        "unicorn/no-array-sort": "off",
+        "unicorn/consistent-function-scoping": "off"
       }
     }
   ],

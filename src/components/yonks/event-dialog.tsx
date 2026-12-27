@@ -1,4 +1,4 @@
-import { CalendarIcon, CheckIcon } from "lucide-react"
+import { CalendarIcon, CheckIcon, ClockIcon } from "lucide-react"
 import { useId, useState } from "react"
 
 import { EmojiPicker } from "@/components/reui/emoji-picker"
@@ -22,15 +22,14 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import {
   TimePicker,
+  TimePickerColumns,
+  TimePickerConfirm,
   TimePickerContent,
-  TimePickerHour,
-  TimePickerInput,
-  TimePickerInputGroup,
-  TimePickerLabel,
-  TimePickerMinute,
-  TimePickerSeparator,
+  TimePickerFooter,
+  TimePickerNow,
   TimePickerTrigger,
-} from "@/components/ui/time-picker"
+  TimePickerValue,
+} from "@/components/reui/time-picker"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useNow } from "@/hooks/use-now"
 import { COLORS, COLOR_KEYS, type ColorKey, gradient } from "@/lib/colors"
@@ -235,25 +234,28 @@ function EventForm({
             </PopoverContent>
           </Popover>
         </div>
-        {/* 24-hour, like the dates. */}
-        <TimePicker
-          value={time}
-          onValueChange={(value) => setTime(value || "00:00")}
-          locale="en-GB"
-          className="grid gap-2"
-        >
-          <TimePickerLabel>Time</TimePickerLabel>
-          <TimePickerInputGroup className="w-28">
-            <TimePickerInput segment="hour" />
-            <TimePickerSeparator />
-            <TimePickerInput segment="minute" />
-            <TimePickerTrigger />
-          </TimePickerInputGroup>
-          <TimePickerContent>
-            <TimePickerHour />
-            <TimePickerMinute />
-          </TimePickerContent>
-        </TimePicker>
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-time`}>Time</Label>
+          {/* Styled like the date beside it: an outline button, icon first. */}
+          <TimePicker
+            id={`${ids}-time`}
+            value={time}
+            onValueChange={(value) => setTime(value ?? "00:00")}
+            hourCycle={24}
+          >
+            <TimePickerTrigger className="justify-start">
+              <ClockIcon />
+              <TimePickerValue />
+            </TimePickerTrigger>
+            <TimePickerContent>
+              <TimePickerColumns />
+              <TimePickerFooter>
+                <TimePickerNow />
+                <TimePickerConfirm className="ml-auto" />
+              </TimePickerFooter>
+            </TimePickerContent>
+          </TimePicker>
+        </div>
       </div>
 
       <div className="grid gap-2">
