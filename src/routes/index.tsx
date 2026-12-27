@@ -12,10 +12,13 @@ import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { useEvents } from "@/hooks/use-events"
 import { useNow } from "@/hooks/use-now"
 import { type YonkEvent, sortEvents } from "@/lib/events"
+import { SITE_DESCRIPTION, SITE_TITLE, seo } from "@/lib/seo"
 import { addEvent, removeEvent, updateEvent } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/")({
+  head: () =>
+    seo({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" }),
   component: Home,
 })
 

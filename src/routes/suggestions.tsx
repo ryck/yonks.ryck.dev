@@ -4,9 +4,16 @@ import { ArrowLeftIcon } from "lucide-react"
 import { SiteShell } from "@/components/site-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
+import { seo } from "@/lib/seo"
 
 export const Route = createFileRoute("/suggestions")({
-  head: () => ({ meta: [{ title: "Suggestions — yonks" }] }),
+  head: () =>
+    seo({
+      title: "Suggestions — yonks",
+      description:
+        "Christmas, Easter, the Moon landing, Y2038 and more: dates worth counting to or from, added in one tap.",
+      path: "/suggestions",
+    }),
   component: SuggestionsPage,
 })
 

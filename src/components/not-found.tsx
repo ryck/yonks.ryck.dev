@@ -7,6 +7,8 @@ import { SiteShell } from "./site-shell"
 export function NotFound() {
   return (
     <SiteShell>
+      {/* React hoists it into <head>: a page that isn't there isn't indexed. */}
+      <meta name="robots" content="noindex" />
       <main className="mx-auto flex max-w-5xl flex-col items-start px-6 py-24 sm:py-32">
         <Badge variant="destructive" className="tracking-wide uppercase">
           Error

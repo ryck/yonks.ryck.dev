@@ -6,33 +6,26 @@ import appCss from "@/styles/globals.css?url"
 
 import { NotFound } from "@/components/not-found"
 import { themeScript } from "@/components/theme-toggle"
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo"
 import { site } from "@/lib/site"
-
-const TITLE = "yonks — count the days since and until"
-const DESCRIPTION =
-  "A day counter and countdown for the web: add events with an emoji and a colour, and see how long since or until each one. Kept in your browser, and nowhere else."
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
+      // Fallbacks for a page with no head of its own, the 404; a route's
+      // seo() replaces them.
+      { title: SITE_TITLE },
+      { name: "description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: site.name },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:url", content: site.url },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: TITLE },
-      { name: "twitter:description", content: DESCRIPTION },
-      // Animated: the cards count up from zero
+      // Animated: the event cards rise into place
       { property: "og:image", content: `${site.url}/og.gif` },
       { property: "og:image:type", content: "image/gif" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: TITLE },
       { name: "twitter:image", content: `${site.url}/og.gif` },
       // The same, as a video: Telegram shows only a GIF's first frame
       { property: "og:video", content: `${site.url}/og.mp4` },
