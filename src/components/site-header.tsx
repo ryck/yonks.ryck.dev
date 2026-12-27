@@ -1,7 +1,5 @@
 import { Link } from "@tanstack/react-router"
 
-import { GithubIcon } from "./github-icon"
-import { site } from "@/lib/site"
 import { ThemeToggle } from "./theme-toggle"
 import { Wordmark } from "./wordmark"
 
@@ -24,18 +22,6 @@ export function SiteHeader() {
           render a Button as an anchor.
         */}
         <nav className="flex items-center gap-3 font-mono text-xs text-muted-foreground max-[359px]:gap-1.5 sm:gap-6 sm:text-sm">
-          <a
-            href={site.github}
-            target="_blank"
-            rel="noreferrer"
-            // Named for phones, where the visible label is hidden and the icon
-            // is aria-hidden, which left an unnamed link (axe: link-name).
-            aria-label="GitHub"
-            className="flex items-center gap-1.5 transition-colors hover:text-foreground"
-          >
-            <GithubIcon className="size-[15px]" />
-            <span className="hidden sm:inline">GitHub</span>
-          </a>
           <ThemeToggle />
         </nav>
       </div>
