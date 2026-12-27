@@ -32,7 +32,7 @@ describe("milestones since a date", () => {
   it("reach far for old dates", () => {
     // The Moon landing: 57 years 5 months, 20,614 days and 689 months ago.
     const list = milestones(new Date("1969-07-20T20:17:00Z"), now)
-    expect(brief(list)).toEqual(["57½ years", "25,000 days", "1,000 months"])
+    expect(brief(list)).toEqual(["58 years", "25,000 days", "1,000 months"])
   })
 
   it("start from a unit's floor for recent ones", () => {
@@ -43,6 +43,22 @@ describe("milestones since a date", () => {
       "10,000 hours",
       "1,000,000 minutes",
     ])
+  })
+})
+
+describe("half a year", () => {
+  const now = local(2026, 12, 27, 12)
+
+  it("is a milestone in the first year only", () => {
+    expect(brief(milestones(local(2026, 12, 1), now))[0]).toBe("6 months")
+    expect(brief(milestones(local(2026, 3, 1), now))).toContain("1 year")
+    expect(brief(milestones(local(2025, 3, 1), now))).toContain("2 years")
+  })
+
+  it("counts down too, under a year to go", () => {
+    expect(brief(milestones(local(2027, 9, 1), now))).toContain(
+      "6 months to go"
+    )
   })
 })
 

@@ -38,12 +38,14 @@ const FLOOR: Record<MilestoneUnit, number> = {
 }
 
 /**
- * The round numbers for a unit, smallest first: every half year; else 1, 1.5,
- * 2, 2.5 and 5 × 10ⁿ.
+ * The round numbers for a unit, smallest first: half a year, then every
+ * year; else 1, 1.5, 2, 2.5 and 5 × 10ⁿ.
  */
 function* candidates(unit: MilestoneUnit): Generator<number> {
   if (unit === "years") {
-    for (let n = 0.5; n <= 10_000; n += 0.5) yield n
+    // Halves only in the first year: 6 months, then 1, 2, 3…
+    yield 0.5
+    for (let n = 1; n <= 10_000; n++) yield n
     return
   }
   for (let power = 1; power <= 1e12; power *= 10) {
