@@ -74,7 +74,7 @@ function Home() {
             </Link>
             <Button onClick={openNew}>
               <PlusIcon />
-              New event
+              New
             </Button>
           </div>
         )}
