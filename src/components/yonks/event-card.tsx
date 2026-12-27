@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge"
 import {
   Popover,
   PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover"
 import {
@@ -199,10 +201,15 @@ export function EventCard({
               {figure}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto min-w-56 gap-1.5">
-              <p className="text-xs font-medium">
-                <span aria-hidden>{event.emoji}</span>{" "}
-                {c.direction === "since" ? "Since" : "Until"} {title}
-              </p>
+              <PopoverHeader className="flex-row items-start justify-between gap-4">
+                <PopoverTitle className="text-xs">
+                  {c.direction === "since" ? "Since" : "Until"} {title}
+                </PopoverTitle>
+                {/* In the action corner, as on a card. */}
+                <span aria-hidden className="text-xl leading-none">
+                  {event.emoji}
+                </span>
+              </PopoverHeader>
               <ul className="grid gap-1 tabular-nums">
                 {others.map(({ unit, parts }) => (
                   <li key={unit} className="flex flex-wrap gap-x-1.5">
