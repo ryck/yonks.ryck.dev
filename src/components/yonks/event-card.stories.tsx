@@ -155,8 +155,8 @@ export const LongYearlyTitleOnAPhone: Story = {
       card.right
     )
     // The heading reads as one line of text: "… Lisbon · 70th".
-    await expect(canvas.getByRole("heading")).toHaveTextContent(
-      "Mum’s seventieth birthday party in Lisbon · 70th"
-    )
+    await expect(
+      canvas.getByRole("heading", { name: /Lisbon/ })
+    ).toHaveTextContent("Mum’s seventieth birthday party in Lisbon · 70th")
   },
 }
