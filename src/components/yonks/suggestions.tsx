@@ -1,6 +1,9 @@
+import { AnimatePresence, motion } from "motion/react"
+
 import { SUGGESTIONS, type Suggestion, toDraft } from "@/data/suggestions"
 import { cn } from "@/lib/utils"
 
+import { CARD_MOTION } from "./card-motion"
 import { EventCard } from "./event-card"
 
 /** One-tap events, as event cards, minus the ones already added. */
@@ -34,16 +37,18 @@ export function Suggestions({
             {group}
           </h3>
           <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
-            {items.map((s) => (
-              <li key={s.id}>
-                <EventCard
-                  event={toDraft(s, now)}
-                  now={now}
-                  onAdd={() => onAdd(s)}
-                  className="h-full"
-                />
-              </li>
-            ))}
+            <AnimatePresence initial={false} mode="popLayout">
+              {items.map((s) => (
+                <motion.li key={s.id} layout {...CARD_MOTION}>
+                  <EventCard
+                    event={toDraft(s, now)}
+                    now={now}
+                    onAdd={() => onAdd(s)}
+                    className="h-full"
+                  />
+                </motion.li>
+              ))}
+            </AnimatePresence>
           </ul>
         </section>
       ))}

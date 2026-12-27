@@ -1,10 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { PlusIcon, SparklesIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { useMemo, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { EventCard } from "@/components/yonks/event-card"
+import { CARD_MOTION } from "@/components/yonks/card-motion"
 import { EventDialog } from "@/components/yonks/event-dialog"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
 import { useEvents } from "@/hooks/use-events"
@@ -96,20 +98,23 @@ function Home() {
 
         {sorted && sorted.length > 0 && (
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {sorted.map((event) => (
-              <li key={event.id}>
-                <EventCard
-                  event={event}
-                  now={now}
-                  className="h-full"
-                  onEdit={() => {
-                    setEditing(event)
-                    setDialogOpen(true)
-                  }}
-                  onDelete={() => removeEvent(event.id)}
-                />
-              </li>
-            ))}
+            {/* Cards fade in, and glide to their places as others come and go. */}
+            <AnimatePresence initial={false} mode="popLayout">
+              {sorted.map((event) => (
+                <motion.li key={event.id} layout {...CARD_MOTION}>
+                  <EventCard
+                    event={event}
+                    now={now}
+                    className="h-full"
+                    onEdit={() => {
+                      setEditing(event)
+                      setDialogOpen(true)
+                    }}
+                    onDelete={() => removeEvent(event.id)}
+                  />
+                </motion.li>
+              ))}
+            </AnimatePresence>
           </ul>
         )}
       </main>

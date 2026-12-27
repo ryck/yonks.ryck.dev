@@ -1,3 +1,4 @@
+import { MotionConfig } from "motion/react"
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 import { Analytics } from "@vercel/analytics/react"
 
@@ -59,7 +60,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {children}
+        {/* Motion steps back for anyone who asks the system for less of it. */}
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
         <Analytics />
         <Scripts />
       </body>

@@ -9,6 +9,8 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
+import { AnimatePresence, motion } from "motion/react"
+
 import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
@@ -21,6 +23,8 @@ import { gradient } from "@/lib/colors"
 import { count } from "@/lib/duration"
 import type { EventDraft } from "@/lib/events"
 import { cn } from "@/lib/utils"
+
+import { usePointerGlow } from "./pointer-glow"
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
@@ -105,7 +109,19 @@ export function EventCard({
           >
             {c.parts.map((p) => (
               <span key={p.unit} className="whitespace-nowrap">
-                {p.n}{" "}
+                {/* A figure that changes slides up to its new value. */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={p.n}
+                    className="inline-block"
+                    initial={{ y: "0.4em", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: "-0.4em", opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    {p.n}
+                  </motion.span>
+                </AnimatePresence>{" "}
                 {/* Units in proportion to the figure, whatever its size. */}
                 <span className="text-[0.6em] font-medium text-white/85">
                   {p.unit}
@@ -129,30 +145,35 @@ export function EventCard({
     className
   )
   const style = { backgroundImage: gradient(event.color) }
+  const glow = usePointerGlow()
 
   if (onAdd) {
     return (
-      <button
+      <motion.button
         type="button"
         onClick={onAdd}
         style={style}
+        whileTap={{ scale: 0.98 }}
+        {...glow.handlers}
         className={cn(
           surface,
-          "group w-full transition-transform hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+          "group w-full focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
         )}
       >
+        {glow.layer}
         {body}
         <PlusIcon
           aria-hidden
           className="relative size-5 shrink-0 text-white/70 transition-colors group-hover:text-white"
         />
         <span className="sr-only">Add</span>
-      </button>
+      </motion.button>
     )
   }
 
   return (
-    <article className={surface} style={style}>
+    <article className={surface} style={style} {...glow.handlers}>
+      {glow.layer}
       {body}
       {(onEdit || onDelete) && (
         <DropdownMenu>
