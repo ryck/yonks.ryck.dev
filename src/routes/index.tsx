@@ -74,11 +74,11 @@ function Home() {
         {firstVisit ? (
           <div className={beforeRead}>
             <h1 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-              Since and until.
+              Count the moments that count.
             </h1>
             <p className="mt-2 max-w-md text-muted-foreground">
-              Count the days to what’s coming and since what’s been. Kept in
-              this browser, and nowhere else.
+              The days to what’s coming and since what’s been, kept in this
+              browser and nowhere else.
             </p>
           </div>
         ) : (
