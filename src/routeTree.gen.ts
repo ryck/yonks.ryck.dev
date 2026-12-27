@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ColophonRouteImport } from './routes/colophon'
 import { Route as SuggestionsRouteImport } from './routes/suggestions'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ColophonRoute = ColophonRouteImport.update({
+  id: '/colophon',
+  path: '/colophon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuggestionsRoute = SuggestionsRouteImport.update({
@@ -25,27 +31,31 @@ const SuggestionsRoute = SuggestionsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/colophon': typeof ColophonRoute
   '/suggestions': typeof SuggestionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/colophon': typeof ColophonRoute
   '/suggestions': typeof SuggestionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/colophon': typeof ColophonRoute
   '/suggestions': typeof SuggestionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/suggestions'
+  fullPaths: '/' | '/colophon' | '/suggestions'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/suggestions'
-  id: '__root__' | '/' | '/suggestions'
+  to: '/' | '/colophon' | '/suggestions'
+  id: '__root__' | '/' | '/colophon' | '/suggestions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ColophonRoute: typeof ColophonRoute
   SuggestionsRoute: typeof SuggestionsRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/colophon': {
+      id: '/colophon'
+      path: '/colophon'
+      fullPath: '/colophon'
+      preLoaderRoute: typeof ColophonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suggestions': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ColophonRoute: ColophonRoute,
   SuggestionsRoute: SuggestionsRoute,
 }
 export const routeTree = rootRouteImport

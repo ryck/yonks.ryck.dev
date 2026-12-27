@@ -67,3 +67,15 @@ test("an event can be edited and deleted", async ({ page }) => {
     page.getByRole("listitem").getByRole("heading", { name: "Xmas" })
   ).toHaveCount(1)
 })
+
+test("nothing links to the colophon", async ({ page }) => {
+  for (const path of ["/", "/suggestions"]) {
+    // One page, visited in turn.
+    // oxlint-disable-next-line no-await-in-loop
+    await page.goto(path)
+    // oxlint-disable-next-line no-await-in-loop
+    await expect(page.locator('a[href*="colophon"]')).toHaveCount(0)
+  }
+  const sitemap = await page.request.get("/sitemap.xml")
+  expect(await sitemap.text()).not.toContain("colophon")
+})

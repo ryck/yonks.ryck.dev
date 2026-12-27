@@ -20,7 +20,13 @@
     {
       // Written by the shadcn CLI and reinstated verbatim on every
       // `shadcn add`, so any fix here is undone at the next update.
-      "files": ["src/components/ui/**", "src/components/reui/**"],
+      "files": [
+        "src/components/ui/**",
+        "src/components/reui/**",
+        // code-block's highlighter, which the CLI writes beside it.
+        "src/lib/highlighter.tsx",
+        "src/hooks/use-highlighted-code.ts"
+      ],
       "rules": {
         "react/jsx-no-constructed-context-values": "off",
         // item.tsx's ItemGroup is a <div role="list"> by design: it takes any
@@ -29,6 +35,11 @@
         // label.tsx is a generic wrapper: the control is associated where it
         // is used, through `htmlFor`.
         "jsx-a11y/label-has-associated-control": "off",
+        // code-block.tsx: the code scrolls sideways, so it takes focus to be
+        // scrolled by keyboard (axe's scrollable-region-focusable).
+        "jsx-a11y/no-noninteractive-tabindex": "off",
+        // highlighter.tsx keys a line's tokens by place: they never move.
+        "react/no-array-index-key": "off",
         // calendar.tsx passes react-day-picker its slot components inline.
         "eslint/no-shadow": "off",
         "react/no-unstable-nested-components": "off",

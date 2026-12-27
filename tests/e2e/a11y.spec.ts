@@ -30,6 +30,19 @@ test("the events and suggestions pages have none", async ({ page }) => {
   expect(await serious(page)).toEqual([])
 })
 
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the colophon has none, in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/colophon")
+    await expect(
+      page.getByRole("heading", { name: "How yonks was made." })
+    ).toBeVisible()
+    // Once the code is highlighted: its colours are what's being checked.
+    await page.waitForLoadState("networkidle")
+    expect(await serious(page)).toEqual([])
+  })
+}
+
 test("the dialog has none", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "New", exact: true }).click()
