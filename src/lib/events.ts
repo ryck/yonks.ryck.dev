@@ -1,3 +1,5 @@
+import { addYears, lightFormat, isSameDay, startOfDay } from "date-fns"
+
 import { type EventColor, isEventColor } from "./colors"
 
 export const UNITS = [
@@ -44,11 +46,9 @@ export type YonkEvent = {
 
 export type EventDraft = Omit<YonkEvent, "id" | "createdAt">
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
 /** `date` as wall-clock time in this browser's timezone: "2027-05-04T09:30:00". */
 export function toLocalIso(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  return lightFormat(date, "yyyy-MM-dd'T'HH:mm:ss")
 }
 
 /**
@@ -111,24 +111,13 @@ export function parseEvents(raw: string | null): YonkEvent[] {
   }
 }
 
-/** Local midnight at the start of `date`'s day. */
-function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
-}
-
 /**
  * `date`'s anniversary in `year`, at the same time of day. 29 February falls
  * on the 28th in other years.
  */
 export function anniversary(date: Date, year: number): Date {
-  const lastDay = new Date(year, date.getMonth() + 1, 0).getDate()
-  return new Date(
-    year,
-    date.getMonth(),
-    Math.min(date.getDate(), lastDay),
-    date.getHours(),
-    date.getMinutes()
-  )
+  // addYears clamps to the month's end; setYear would roll on to 1 March.
+  return addYears(date, year - date.getFullYear())
 }
 
 export type Occurrence = {
@@ -164,7 +153,7 @@ export function occurrence(
   return {
     date: next,
     nth: next.getFullYear() - date.getFullYear(),
-    today: startOfDay(next).getTime() === today.getTime(),
+    today: isSameDay(next, now),
   }
 }
 

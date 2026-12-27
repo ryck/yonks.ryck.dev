@@ -1,3 +1,5 @@
+import { lightFormat } from "date-fns"
+
 import { type YonkEvent, isYonkEvent, withLocalDate } from "./events"
 
 /** What Export writes: the events, labelled so Import can tell its own. */
@@ -39,10 +41,5 @@ export function fromBackup(text: string): YonkEvent[] | null {
 
 /** The file Export saves, as `yonks-2026-12-27.json`. */
 export function backupFileName(now = new Date()): string {
-  const day = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, "0"),
-    String(now.getDate()).padStart(2, "0"),
-  ].join("-")
-  return `yonks-${day}.json`
+  return `yonks-${lightFormat(now, "yyyy-MM-dd")}.json`
 }

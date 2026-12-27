@@ -1,3 +1,12 @@
+import {
+  addDays,
+  addMonths,
+  differenceInDays,
+  differenceInHours,
+  differenceInMinutes,
+  differenceInMonths,
+} from "date-fns"
+
 import type { Unit } from "./events"
 
 export type Direction = "since" | "until"
@@ -15,48 +24,16 @@ export type Count = {
   direction: Direction
 }
 
-const MINUTE = 60_000
-const HOUR = 60 * MINUTE
-const DAY = 24 * HOUR
-
-/** Whole calendar months from `a` to `b`, with `a <= b`. */
-export function monthsBetween(a: Date, b: Date): number {
-  let months =
-    (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth())
-  // Not a full month yet if the day (or time) of the month has not come round.
-  if (addMonths(a, months) > b) months--
-  return Math.max(0, months)
-}
-
 /**
- * `date` plus `n` months, clamped to the end of the month: Jan 31 + 1 month is
- * Feb 28 (or 29), not Mar 3.
+ * Whole calendar months from `a` to `b`, with `a <= b`. Month ends count as
+ * full months: 31 Jan to 28 Feb is one.
  */
-export function addMonths(date: Date, n: number): Date {
-  const result = new Date(date)
-  const day = date.getDate()
-  result.setDate(1)
-  result.setMonth(result.getMonth() + n)
-  const lastDay = new Date(
-    result.getFullYear(),
-    result.getMonth() + 1,
-    0
-  ).getDate()
-  result.setDate(Math.min(day, lastDay))
-  return result
+export function monthsBetween(a: Date, b: Date): number {
+  return Math.max(0, differenceInMonths(b, a))
 }
 
-/** Calendar days between two instants, by local midnight, so DST cannot skew them. */
-function daysBetween(a: Date, b: Date): number {
-  const from = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())
-  const to = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())
-  let days = Math.round((to - from) / DAY)
-  // The time of day has not come round yet on the last day.
-  const aTime = a.getHours() * HOUR + a.getMinutes() * MINUTE + a.getSeconds()
-  const bTime = b.getHours() * HOUR + b.getMinutes() * MINUTE + b.getSeconds()
-  if (days > 0 && bTime < aTime) days--
-  return days
-}
+/** date-fns's: clamped to the end of the month, so 31 Jan + 1 month is 28 Feb. */
+export { addMonths }
 
 function plural(n: number, word: string): string {
   return n === 1 ? word : `${word}s`
@@ -69,8 +46,8 @@ export function combinedParts(a: Date, b: Date): { n: number; unit: string }[] {
   const months = monthsBetween(a, b)
   const years = Math.floor(months / 12)
   const anchor = addMonths(a, months)
-  const days = daysBetween(anchor, b)
-  const rest = b.getTime() - anchor.getTime() - days * DAY
+  const days = differenceInDays(b, anchor)
+  const rest = addDays(anchor, days)
   const parts = [
     { n: years, unit: "year" },
     { n: months % 12, unit: "month" },
@@ -78,8 +55,8 @@ export function combinedParts(a: Date, b: Date): { n: number; unit: string }[] {
   ].filter((p) => p.n > 0)
   if (parts.length > 0) return parts
   // Under a day: hours and minutes instead.
-  const hours = Math.floor(rest / HOUR)
-  const minutes = Math.floor((rest % HOUR) / MINUTE)
+  const hours = differenceInHours(b, rest)
+  const minutes = differenceInMinutes(b, rest) % 60
   const small = [
     { n: hours, unit: "hour" },
     { n: minutes, unit: "minute" },
@@ -92,7 +69,6 @@ export function count(date: Date, now: Date, unit: Unit): Count {
   const direction: Direction =
     date.getTime() <= now.getTime() ? "since" : "until"
   const [a, b] = direction === "since" ? [date, now] : [now, date]
-  const ms = b.getTime() - a.getTime()
 
   if (unit === "combined") {
     const parts = combinedParts(a, b).map((p) => ({
@@ -110,21 +86,24 @@ export function count(date: Date, now: Date, unit: Unit): Count {
   let n: number
   switch (unit) {
     case "minutes":
-      n = Math.floor(ms / MINUTE)
+      n = differenceInMinutes(b, a)
       break
     case "hours":
-      n = Math.floor(ms / HOUR)
+      n = differenceInHours(b, a)
       break
     case "days":
-      n = daysBetween(a, b)
+      // Whole days by the calendar, so a clock change can't skew them.
+      n = differenceInDays(b, a)
       break
     case "weeks":
-      n = Math.floor(daysBetween(a, b) / 7)
+      n = Math.floor(differenceInDays(b, a) / 7)
       break
     case "months":
       n = monthsBetween(a, b)
       break
     case "years":
+      // From months, not differenceInYears: a 29 Feb birthday comes round on
+      // 28 Feb, as in `occurrence`.
       n = Math.floor(monthsBetween(a, b) / 12)
       break
   }

@@ -13,6 +13,7 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
+import { startOfDay } from "date-fns"
 import { AnimatePresence, motion } from "motion/react"
 import { Fragment } from "react"
 import { toast } from "sonner"
@@ -60,7 +61,7 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
 })
 
 export function formatDate(date: Date): string {
-  const midnight = date.getHours() === 0 && date.getMinutes() === 0
+  const midnight = date.getTime() === startOfDay(date).getTime()
   return midnight
     ? dateFormat.format(date)
     : `${dateFormat.format(date)}, ${timeFormat.format(date)}`

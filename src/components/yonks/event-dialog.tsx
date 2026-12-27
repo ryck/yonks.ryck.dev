@@ -5,6 +5,7 @@ import {
   ClockIcon,
   PipetteIcon,
 } from "lucide-react"
+import { lightFormat, set, startOfDay } from "date-fns"
 import { useId, useState } from "react"
 
 import { EmojiPicker } from "@/components/reui/emoji-picker"
@@ -79,14 +80,10 @@ const dayFormat = new Intl.DateTimeFormat("en-GB", {
 /** Where the custom picker starts: the sky preset, near enough. */
 const DEFAULT_CUSTOM: CustomColor = "#2f6fc4"
 
-function pad(n: number) {
-  return String(n).padStart(2, "0")
-}
-
-/** A local day and an "HH:mm" time, joined into one instant. */
+/** A local day and an "HH:mm" time, joined into one. */
 function combine(day: Date, time: string): Date {
-  const [h = 0, m = 0] = time.split(":").map(Number)
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m)
+  const [hours = 0, minutes = 0] = time.split(":").map(Number)
+  return set(startOfDay(day), { hours, minutes })
 }
 
 const BLANK: EventDraft = {
@@ -162,9 +159,7 @@ function EventForm({
   const [day, setDay] = useState<Date | undefined>(startDate)
   const [dayOpen, setDayOpen] = useState(false)
   const [time, setTime] = useState(
-    startDate
-      ? `${pad(startDate.getHours())}:${pad(startDate.getMinutes())}`
-      : "00:00"
+    startDate ? lightFormat(startDate, "HH:mm") : "00:00"
   )
   const [unit, setUnit] = useState<Unit>(start.unit)
   const [unitOpen, setUnitOpen] = useState(false)

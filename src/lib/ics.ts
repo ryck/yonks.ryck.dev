@@ -1,3 +1,5 @@
+import { addDays, addHours, lightFormat, startOfDay } from "date-fns"
+
 import type { YonkEvent } from "./events"
 import { site } from "./site"
 
@@ -34,16 +36,14 @@ function fold(line: string): string {
   return parts.join("\r\n ")
 }
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
 /** 20261227T120000Z */
 function utc(date: Date): string {
-  return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+  return date.toISOString().replaceAll(/[-:]|\.\d{3}/g, "")
 }
 
 /** 20261227, the local day. */
 function day(date: Date): string {
-  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`
+  return lightFormat(date, "yyyyMMdd")
 }
 
 /**
@@ -59,16 +59,13 @@ export function toIcs(
   now = new Date()
 ): string {
   const start = new Date(event.date)
-  const allDay = start.getHours() === 0 && start.getMinutes() === 0
+  const allDay = start.getTime() === startOfDay(start).getTime()
   const when = allDay
     ? [
         `DTSTART;VALUE=DATE:${day(start)}`,
-        `DTEND;VALUE=DATE:${day(new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1))}`,
+        `DTEND;VALUE=DATE:${day(addDays(start, 1))}`,
       ]
-    : [
-        `DTSTART:${utc(start)}`,
-        `DTEND:${utc(new Date(start.getTime() + 3_600_000))}`,
-      ]
+    : [`DTSTART:${utc(start)}`, `DTEND:${utc(addHours(start, 1))}`]
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
