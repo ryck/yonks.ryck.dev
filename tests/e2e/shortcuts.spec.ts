@@ -113,6 +113,49 @@ test.describe("keyboard", () => {
     await expect(page).toHaveURL("/suggestions")
   })
 
+  test("the shortcuts work on the suggestions page too", async ({ page }) => {
+    await page.goto("/suggestions")
+    await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+    await page.keyboard.press("?")
+    const shortcuts = page.getByRole("dialog", { name: "Keyboard shortcuts" })
+    await expect(shortcuts).toContainText("New event")
+    // No search box here, so no search shortcut.
+    await expect(shortcuts).not.toContainText("Search events")
+    await page.keyboard.press("Escape")
+    await expect(shortcuts).toHaveCount(0)
+
+    await page.keyboard.press("Control+k")
+    await expect(page.getByRole("dialog", { name: "Commands" })).toBeVisible()
+    await expect(
+      page.getByRole("option", { name: /Search events/ })
+    ).toHaveCount(0)
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+
+    // A new event from here opens on the home page.
+    await page.keyboard.press("n")
+    await page.keyboard.press("e")
+    await expect(page).toHaveURL("/")
+    await expect(page.getByRole("dialog", { name: "New event" })).toBeVisible()
+  })
+
+  test("the selected command shows in dark mode", async ({ page }) => {
+    await page.goto("/")
+    await page.evaluate(() => document.documentElement.classList.add("dark"))
+    await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+    await page.keyboard.press("Control+k")
+    await expect(page.getByPlaceholder("Type a command…")).toBeFocused()
+    await page.keyboard.press("ArrowDown")
+    const [item, popup] = await page.evaluate(() => [
+      getComputedStyle(
+        document.querySelector("[cmdk-item][data-selected=true]")!
+      ).backgroundColor,
+      getComputedStyle(document.querySelector("[data-slot=dialog-content]")!)
+        .backgroundColor,
+    ])
+    expect(item).not.toBe(popup)
+  })
+
   test("the New menu lists the shortcuts too", async ({ page }) => {
     await page.goto("/")
     await page.getByRole("button", { name: "More ways to add" }).click()

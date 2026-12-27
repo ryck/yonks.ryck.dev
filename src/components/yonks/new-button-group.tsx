@@ -24,6 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
+import { useAppCommands } from "@/components/app-commands"
 import { Keys } from "@/components/keys"
 
 import { exportEvents, useImport } from "./backup-actions"
@@ -35,13 +36,12 @@ import { exportEvents, useImport } from "./backup-actions"
  */
 export function NewButtonGroup({
   onNew,
-  onShortcuts,
   canExport,
 }: {
   onNew: () => void
-  onShortcuts: () => void
   canExport: boolean
 }) {
+  const { openShortcuts } = useAppCommands()
   const picker = useImport()
   const hotkeys = useAppHotkeys()
   return (
@@ -85,7 +85,7 @@ export function NewButtonGroup({
           <DropdownMenuSeparator className="pointer-coarse:hidden" />
           <DropdownMenuItem
             className="pointer-coarse:hidden"
-            onClick={onShortcuts}
+            onClick={openShortcuts}
           >
             <KeyboardIcon />
             Keyboard shortcuts

@@ -157,6 +157,9 @@ export function CommandPalette({
                     ({ label, icon: Icon, run, hotkey, disabled }) => (
                       <CommandItem
                         key={label}
+                        // In dark mode --muted is the popover's own colour,
+                        // so the selected command wouldn't show: a step up.
+                        className="dark:data-selected:bg-accent"
                         disabled={disabled}
                         onSelect={() => {
                           pending.current = run
