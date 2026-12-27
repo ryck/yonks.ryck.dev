@@ -153,7 +153,6 @@ export function EventCard({
         type="button"
         onClick={onAdd}
         style={style}
-        whileTap={{ scale: 0.98 }}
         {...glow.handlers}
         className={cn(
           surface,
