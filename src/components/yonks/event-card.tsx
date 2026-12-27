@@ -199,7 +199,7 @@ export function EventCard({
               {figure}
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto min-w-56 gap-1.5">
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs font-medium">
                 <span aria-hidden>{event.emoji}</span>{" "}
                 {c.direction === "since" ? "Since" : "Until"} {title}
               </p>
