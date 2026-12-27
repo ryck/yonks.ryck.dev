@@ -48,10 +48,14 @@ function day(date: Date): string {
 
 /**
  * The event as an .ics file, for a calendar app. One at local midnight is a
- * whole day; one with a time is an hour from then.
+ * whole day; one with a time is an hour from then. A yearly event repeats
+ * every year from its first date.
  */
 export function toIcs(
-  event: Pick<YonkEvent, "id" | "emoji" | "title" | "date" | "notes">,
+  event: Pick<
+    YonkEvent,
+    "id" | "emoji" | "title" | "date" | "notes" | "repeat"
+  >,
   now = new Date()
 ): string {
   const start = new Date(event.date)
@@ -74,6 +78,7 @@ export function toIcs(
     `UID:${event.id}@${new URL(site.url).host}`,
     `DTSTAMP:${utc(now)}`,
     ...when,
+    ...(event.repeat === "yearly" ? ["RRULE:FREQ=YEARLY"] : []),
     `SUMMARY:${escape(`${event.emoji} ${event.title}`)}`,
     ...(event.notes ? [`DESCRIPTION:${escape(event.notes)}`] : []),
     "END:VEVENT",

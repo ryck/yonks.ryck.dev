@@ -31,6 +31,8 @@ export type YonkEvent = {
   unit: Unit
   color: EventColor
   notes?: string
+  /** Comes round every year, from `date` on: a birthday, an anniversary. */
+  repeat?: "yearly"
   /** Set when added from a suggestion, so it drops out of the list. */
   suggestion?: string
   createdAt: string
@@ -54,6 +56,7 @@ export function isEventDraft(value: unknown): value is EventDraft {
     (UNITS as readonly string[]).includes(e.unit as string) &&
     isEventColor(e.color) &&
     (e.notes === undefined || isString(e.notes)) &&
+    (e.repeat === undefined || e.repeat === "yearly") &&
     (e.suggestion === undefined || isString(e.suggestion))
   )
 }
@@ -75,14 +78,86 @@ export function parseEvents(raw: string | null): YonkEvent[] {
   }
 }
 
-/** Upcoming first, soonest at the top; then the past, most recent first. */
+/** Local midnight at the start of `date`'s day. */
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}
+
+/**
+ * `date`'s anniversary in `year`, at the same time of day. 29 February falls
+ * on the 28th in other years.
+ */
+export function anniversary(date: Date, year: number): Date {
+  const lastDay = new Date(year, date.getMonth() + 1, 0).getDate()
+  return new Date(
+    year,
+    date.getMonth(),
+    Math.min(date.getDate(), lastDay),
+    date.getHours(),
+    date.getMinutes()
+  )
+}
+
+export type Occurrence = {
+  /** The date to count to or from: for a yearly event, the next time it comes round. */
+  date: Date
+  /** Which time round that is, for a yearly event: 70 for a 70th birthday; 0 for the first. */
+  nth: number
+  /** A yearly event whose day is today. */
+  today: boolean
+}
+
+/**
+ * When an event happens, as of `now`. A one-off is its date. A yearly event
+ * is its next anniversary from today on, today included, so it is "today" for
+ * the whole of its day before it moves on to next year.
+ */
+export function occurrence(
+  event: Pick<EventDraft, "date" | "repeat">,
+  now: Date
+): Occurrence {
+  const date = new Date(event.date)
+  if (event.repeat !== "yearly" || Number.isNaN(date.getTime())) {
+    return { date, nth: 0, today: false }
+  }
+  const today = startOfDay(now)
+  let next = date
+  if (date < today) {
+    for (let year = now.getFullYear(); ; year++) {
+      next = anniversary(date, year)
+      if (next >= today) break
+    }
+  }
+  return {
+    date: next,
+    nth: next.getFullYear() - date.getFullYear(),
+    today: startOfDay(next).getTime() === today.getTime(),
+  }
+}
+
+const ordinalRules = new Intl.PluralRules("en-GB", { type: "ordinal" })
+const ordinalSuffix: Record<string, string> = {
+  one: "st",
+  two: "nd",
+  few: "rd",
+  other: "th",
+}
+
+/** 1st, 2nd, 3rd, 11th, 21st… */
+export function ordinal(n: number): string {
+  return `${n}${ordinalSuffix[ordinalRules.select(n)]}`
+}
+
+/**
+ * Upcoming first, soonest at the top, with yearly events on their day ahead of
+ * them all; then the past, most recent first.
+ */
 export function sortEvents(events: YonkEvent[], now: Date): YonkEvent[] {
   const t = now.getTime()
-  const future = events
-    .filter((e) => Date.parse(e.date) > t)
-    .toSorted((a, b) => Date.parse(a.date) - Date.parse(b.date))
-  const past = events
-    .filter((e) => Date.parse(e.date) <= t)
-    .toSorted((a, b) => Date.parse(b.date) - Date.parse(a.date))
+  const when = new Map(events.map((e) => [e, occurrence(e, now)]))
+  const at = (e: YonkEvent) => when.get(e)?.date.getTime() ?? 0
+  const ahead = (e: YonkEvent) => at(e) > t || when.get(e)?.today === true
+  const future = events.filter(ahead).toSorted((a, b) => at(a) - at(b))
+  const past = events.filter((e) => !ahead(e)).toSorted((a, b) => at(b) - at(a))
   return [...future, ...past]
 }

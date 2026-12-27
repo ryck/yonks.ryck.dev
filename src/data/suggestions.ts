@@ -7,6 +7,8 @@ export type Suggestion = {
   title: string
   unit: Unit
   color: ColorKey
+  /** Comes round every year, so it stays on the list once it's passed. */
+  repeat?: "yearly"
   /**
    * The date, worked out from `now` for the ones that come round. Whether it is
    * still to come, not a field, decides the group it shows in, so a fixed date
@@ -86,6 +88,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "coral",
     date: nextAnnual(12, 25),
+    repeat: "yearly",
   },
   {
     id: "new-year",
@@ -94,6 +97,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "combined",
     color: "indigo",
     date: nextAnnual(1, 1),
+    repeat: "yearly",
   },
   {
     id: "valentines",
@@ -102,6 +106,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "pink",
     date: nextAnnual(2, 14),
+    repeat: "yearly",
   },
   {
     id: "easter",
@@ -118,6 +123,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "weeks",
     color: "amber",
     date: nextAnnual(6, 21),
+    repeat: "yearly",
   },
   {
     id: "halloween",
@@ -126,6 +132,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "amber",
     date: nextAnnual(10, 31),
+    repeat: "yearly",
   },
   {
     id: "bonfire",
@@ -134,6 +141,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "violet",
     date: nextAnnual(11, 5),
+    repeat: "yearly",
   },
   {
     id: "friday-13",
@@ -158,6 +166,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "days",
     color: "lime",
     date: nextAnnual(4, 1),
+    repeat: "yearly",
   },
   {
     id: "winter",
@@ -166,6 +175,7 @@ export const SUGGESTIONS: Suggestion[] = [
     unit: "weeks",
     color: "sky",
     date: nextAnnual(12, 21),
+    repeat: "yearly",
   },
   {
     id: "leap-day",
@@ -328,6 +338,7 @@ export function toDraft(suggestion: Suggestion, now: Date): EventDraft {
     date: suggestion.date(now).toISOString(),
     unit: suggestion.unit,
     color: suggestion.color,
+    ...(suggestion.repeat && { repeat: suggestion.repeat }),
     suggestion: suggestion.id,
   }
 }

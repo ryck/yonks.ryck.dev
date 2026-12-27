@@ -6,7 +6,9 @@ import {
   EllipsisIcon,
   LinkIcon,
   PencilIcon,
+  PartyPopperIcon,
   PlusIcon,
+  RepeatIcon,
   StickyNoteIcon,
   Trash2Icon,
 } from "lucide-react"
@@ -32,7 +34,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
 import { type Count, count } from "@/lib/duration"
-import { type EventDraft, UNITS } from "@/lib/events"
+import { type EventDraft, UNITS, occurrence, ordinal } from "@/lib/events"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
 import { shareUrl } from "@/lib/share"
@@ -58,11 +60,20 @@ export function formatDate(date: Date): string {
     : `${dateFormat.format(date)}, ${timeFormat.format(date)}`
 }
 
-/** `← since` for the past, `until →` for the future. */
-function DirectionBadge({ direction }: { direction: "since" | "until" }) {
+/** `← since` for the past, `until →` for the future, and a yearly event's day. */
+function DirectionBadge({
+  direction,
+}: {
+  direction: "since" | "until" | "today"
+}) {
   return (
     <Badge className="bg-white/20 font-mono tracking-wide text-white uppercase">
-      {direction === "since" ? (
+      {direction === "today" ? (
+        <>
+          <PartyPopperIcon aria-hidden data-icon="inline-start" />
+          today
+        </>
+      ) : direction === "since" ? (
         <>
           <ArrowLeftIcon aria-hidden data-icon="inline-start" />
           since
@@ -128,10 +139,24 @@ export function EventCard({
   onAdd?: () => void
   className?: string
 }) {
-  const date = new Date(event.date)
+  // The first date, and the one counted to: for a yearly event, the next
+  // time it comes round.
+  const first = new Date(event.date)
+  const when = occurrence(event, now)
+  const date = when.date
   const valid = !Number.isNaN(date.getTime())
   const c = valid ? count(date, now, event.unit) : null
   const title = event.title || "Untitled"
+  // "Mum's birthday · 70th"; not for a suggestion's yearly holiday.
+  const nth =
+    event.repeat === "yearly" && when.nth > 0 && !event.suggestion
+      ? ordinal(when.nth)
+      : null
+  // A yearly event that started in the past: how long since the first time.
+  const sinceFirst =
+    event.repeat === "yearly" && valid && first < now
+      ? count(first, now, "combined").parts
+      : null
 
   // Saved events (those with a menu) explain their count in other units.
   const saved = Boolean(onEdit || onDelete)
@@ -186,7 +211,9 @@ export function EventCard({
         <span aria-hidden className="justify-self-center text-5xl leading-none">
           {event.emoji}
         </span>
-        {c && saved && others.length > 0 ? (
+        {c && when.today ? (
+          <p className={COUNT_CLASS}>Today</p>
+        ) : c && saved && (others.length > 0 || sinceFirst) ? (
           // A saved event's count opens the same span in every other unit:
           // on hover, or a click or tap where there's no hover.
           <Popover>
@@ -217,6 +244,14 @@ export function EventCard({
                   {event.emoji}
                 </span>
               </PopoverHeader>
+              {sinceFirst && (
+                <p className="text-xs">
+                  <span className="text-muted-foreground">
+                    Since the first:{" "}
+                  </span>
+                  {sinceFirst.map((p) => `${p.n} ${p.unit}`).join(" ")}
+                </p>
+              )}
               <ul className="grid gap-1 tabular-nums">
                 {others.map(({ unit, parts }) => (
                   <li key={unit} className="flex flex-wrap gap-x-1.5">
@@ -237,10 +272,13 @@ export function EventCard({
           <p className="text-lg font-semibold text-white/85">Pick a date</p>
         )}
         <span className="justify-self-center">
-          {c && <DirectionBadge direction={c.direction} />}
+          {c && (
+            <DirectionBadge direction={when.today ? "today" : c.direction} />
+          )}
         </span>
-        <h3 className="p-name truncate text-lg font-medium text-white/85">
-          {title}
+        <h3 className="truncate text-lg font-medium text-white/85">
+          <span className="p-name">{title}</span>
+          {nth && <span className="text-white/65"> · {nth}</span>}
         </h3>
         {/* For microformats (h-event) and screen readers: the date, and the
             notes, which otherwise show only in the menu. */}
@@ -305,7 +343,7 @@ export function EventCard({
                 Edit
               </DropdownMenuItem>
             )}
-            {event.id && c?.direction === "until" && (
+            {event.id && (c?.direction === "until" || event.repeat) && (
               <DropdownMenuItem onClick={() => addToCalendar(event)}>
                 <CalendarPlusIcon />
                 Add to calendar
@@ -330,12 +368,18 @@ export function EventCard({
                 </span>
               </DropdownMenuItem>
             )}
-            {valid && (
-              <DropdownMenuItem disabled>
-                <CalendarIcon />
-                {formatDate(date)}
-              </DropdownMenuItem>
-            )}
+            {valid &&
+              (event.repeat === "yearly" ? (
+                <DropdownMenuItem disabled>
+                  <RepeatIcon />
+                  Every year from {formatDate(first)}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem disabled>
+                  <CalendarIcon />
+                  {formatDate(date)}
+                </DropdownMenuItem>
+              ))}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

@@ -23,8 +23,16 @@ function fromBase64Url(text: string): string {
 
 /** A link that offers the event to whoever opens it. */
 export function shareUrl(event: EventDraft): string {
-  const { emoji, title, date, unit, color, notes } = event
-  const data = { emoji, title, date, unit, color, ...(notes && { notes }) }
+  const { emoji, title, date, unit, color, notes, repeat } = event
+  const data = {
+    emoji,
+    title,
+    date,
+    unit,
+    color,
+    ...(notes && { notes }),
+    ...(repeat && { repeat }),
+  }
   return `${site.url}/#${PREFIX}${toBase64Url(JSON.stringify(data))}`
 }
 
@@ -37,8 +45,16 @@ export function decodeShare(hash: string): EventDraft | null {
       fromBase64Url(fragment.slice(PREFIX.length))
     )
     if (!isEventDraft(data)) return null
-    const { emoji, title, date, unit, color, notes } = data
-    return { emoji, title, date, unit, color, ...(notes && { notes }) }
+    const { emoji, title, date, unit, color, notes, repeat } = data
+    return {
+      emoji,
+      title,
+      date,
+      unit,
+      color,
+      ...(notes && { notes }),
+      ...(repeat && { repeat }),
+    }
   } catch {
     return null
   }

@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
 import {
   Popover,
   PopoverContent,
@@ -166,6 +167,7 @@ function EventForm({
   const [custom, setCustom] = useState<CustomColor | null>(
     isCustomColor(start.color) ? start.color : null
   )
+  const [yearly, setYearly] = useState(start.repeat === "yearly")
   const [notes, setNotes] = useState(start.notes ?? "")
   const [submitted, setSubmitted] = useState(false)
 
@@ -176,6 +178,7 @@ function EventForm({
     unit,
     color,
     notes: notes.trim() || undefined,
+    ...(yearly && { repeat: "yearly" as const }),
     suggestion: initial?.suggestion,
   }
   const titleMissing = draft.title === ""
@@ -287,6 +290,18 @@ function EventForm({
             </TimePickerContent>
           </TimePicker>
         </div>
+      </div>
+
+      {/* Birthdays and anniversaries count to the next one. */}
+      <div className="-mt-2 flex items-center gap-2">
+        <Switch
+          id={`${ids}-yearly`}
+          checked={yearly}
+          onCheckedChange={setYearly}
+        />
+        <Label htmlFor={`${ids}-yearly`} className="font-normal">
+          Repeats every year
+        </Label>
       </div>
 
       <div className="grid gap-2">
