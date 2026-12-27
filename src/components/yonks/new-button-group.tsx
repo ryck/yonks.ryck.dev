@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router"
 import {
   ChevronDownIcon,
   DownloadIcon,
+  KeyboardIcon,
   PlusIcon,
   SparklesIcon,
   UploadIcon,
@@ -18,6 +19,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Kbd } from "@/components/ui/kbd"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { backupFileName, fromBackup, toBackup } from "@/lib/backup"
 import { download } from "@/lib/download"
 import { getEvents, importEvents } from "@/lib/store"
@@ -82,19 +89,26 @@ function useImport() {
  */
 export function NewButtonGroup({
   onNew,
+  onShortcuts,
   canExport,
 }: {
   onNew: () => void
+  onShortcuts: () => void
   canExport: boolean
 }) {
   const picker = useImport()
   return (
     <ButtonGroup>
       {picker.input}
-      <Button onClick={onNew}>
-        <PlusIcon />
-        New
-      </Button>
+      <Tooltip>
+        <TooltipTrigger render={<Button onClick={onNew} />}>
+          <PlusIcon />
+          New
+        </TooltipTrigger>
+        <TooltipContent>
+          New event <Kbd>N</Kbd>
+        </TooltipContent>
+      </Tooltip>
       <ButtonGroupSeparator className="bg-primary-foreground/30" />
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -116,6 +130,15 @@ export function NewButtonGroup({
           <DropdownMenuItem disabled={!canExport} onClick={exportEvents}>
             <DownloadIcon />
             Export events
+          </DropdownMenuItem>
+          {/* Keyboards only: no point on a phone. */}
+          <DropdownMenuSeparator className="pointer-coarse:hidden" />
+          <DropdownMenuItem
+            className="pointer-coarse:hidden"
+            onClick={onShortcuts}
+          >
+            <KeyboardIcon />
+            Keyboard shortcuts
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

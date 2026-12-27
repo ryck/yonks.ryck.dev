@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { AnimatePresence } from "motion/react"
-import { Suspense, lazy, useEffect, useMemo, useState } from "react"
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
+import {
+  EventSearch,
+  SEARCH_FROM,
+  searchEvents,
+} from "@/components/yonks/event-search"
 import { NewButtonGroup } from "@/components/yonks/new-button-group"
+import { ShortcutsDialog } from "@/components/yonks/shortcuts-dialog"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
@@ -12,6 +18,7 @@ import { toast } from "sonner"
 import { useEvents } from "@/hooks/use-events"
 import { clearHash, useHash } from "@/hooks/use-hash"
 import { useNow } from "@/hooks/use-now"
+import { useShortcuts } from "@/hooks/use-shortcuts"
 import { type YonkEvent, sortEvents } from "@/lib/events"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
@@ -87,6 +94,21 @@ function Home() {
     openDialog()
   }
 
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [query, setQuery] = useState("")
+  const searchRef = useRef<HTMLInputElement>(null)
+  const searchable = (sorted?.length ?? 0) > SEARCH_FROM
+  const shown = useMemo(
+    () => (sorted && searchable ? searchEvents(sorted, query) : sorted),
+    [sorted, searchable, query]
+  )
+
+  useShortcuts({
+    n: openNew,
+    "/": () => searchRef.current?.focus(),
+    "?": () => setShortcutsOpen(true),
+  })
+
   return (
     <SiteShell>
       <main className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
@@ -112,8 +134,19 @@ function Home() {
         )}
 
         {sorted && sorted.length > 0 && (
-          <div className="flex justify-end">
-            <NewButtonGroup onNew={openNew} canExport />
+          <div className="flex items-center justify-end gap-3">
+            {searchable && (
+              <EventSearch
+                value={query}
+                onChange={setQuery}
+                inputRef={searchRef}
+              />
+            )}
+            <NewButtonGroup
+              onNew={openNew}
+              onShortcuts={() => setShortcutsOpen(true)}
+              canExport
+            />
           </div>
         )}
 
@@ -122,14 +155,27 @@ function Home() {
             className={cn("mt-10", beforeRead)}
             title="Nothing counted yet"
             description="Start from a suggestion, or add your own."
-            action={<NewButtonGroup onNew={openNew} canExport={false} />}
+            action={
+              <NewButtonGroup
+                onNew={openNew}
+                onShortcuts={() => setShortcutsOpen(true)}
+                canExport={false}
+              />
+            }
           />
         )}
 
-        {sorted && sorted.length > 0 && (
-          <EventList events={sorted} now={now} onEdit={openDialog} />
+        {shown && shown.length > 0 && (
+          <EventList events={shown} now={now} onEdit={openDialog} />
+        )}
+        {shown?.length === 0 && sorted && sorted.length > 0 && (
+          <p className="mt-10 text-center text-muted-foreground">
+            No events match “{query.trim()}”.
+          </p>
         )}
       </main>
+
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
 
       <Suspense fallback={null}>
         {/* A share link (#add=…) offers its event, until added or dismissed. */}
@@ -166,6 +212,7 @@ function deleteEvent(event: YonkEvent) {
   const removed = removeEvent(event.id)
   if (!removed) return
   toast(`Deleted “${event.title}”`, {
+    icon: <span aria-hidden>{event.emoji}</span>,
     action: { label: "Undo", onClick: () => restoreEvent(removed) },
   })
 }
