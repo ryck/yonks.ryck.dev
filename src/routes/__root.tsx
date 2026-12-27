@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/react"
 import appCss from "@/styles/globals.css?url"
 
 import { NotFound } from "@/components/not-found"
+import { Toaster } from "@/components/ui/sonner"
 import { themeScript } from "@/components/theme-toggle"
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo"
 import { site } from "@/lib/site"
@@ -57,6 +58,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         {/* Motion steps back for anyone who asks the system for less of it. */}
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <Toaster position="bottom-center" />
         <Analytics />
         <Scripts />
       </body>

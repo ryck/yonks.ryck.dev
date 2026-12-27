@@ -82,3 +82,21 @@ export function updateEvent(id: string, draft: EventDraft) {
 export function removeEvent(id: string) {
   write(getEvents().filter((e) => e.id !== id))
 }
+
+/**
+ * Adds events from a backup. One with the id of an event already here
+ * replaces it, so importing the same backup twice changes nothing.
+ */
+export function importEvents(incoming: YonkEvent[]): {
+  added: number
+  replaced: number
+} {
+  const byId = new Map(getEvents().map((e) => [e.id, e]))
+  let replaced = 0
+  for (const event of incoming) {
+    if (byId.has(event.id)) replaced++
+    byId.set(event.id, event)
+  }
+  write([...byId.values()])
+  return { added: incoming.length - replaced, replaced }
+}

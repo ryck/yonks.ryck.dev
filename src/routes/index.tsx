@@ -1,10 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { PlusIcon, SparklesIcon } from "lucide-react"
+import { PlusIcon, SparklesIcon, UploadIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import { useMemo, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { BackupMenu, useImport } from "@/components/yonks/backup-menu"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
 import { EventDialog } from "@/components/yonks/event-dialog"
@@ -47,6 +48,7 @@ function Home() {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<YonkEvent | undefined>()
+  const picker = useImport()
 
   const sorted = useMemo(
     () => (events ? sortEvents(events, now) : null),
@@ -97,6 +99,7 @@ function Home() {
               <SparklesIcon />
               Suggestions
             </Link>
+            <BackupMenu />
             <Button onClick={openNew}>
               <PlusIcon />
               New
@@ -110,10 +113,17 @@ function Home() {
             title="Nothing counted yet"
             description="Start from a suggestion, or add your own."
             action={
-              <Button onClick={openNew}>
-                <PlusIcon />
-                New
-              </Button>
+              <div className="flex gap-2">
+                {picker.input}
+                <Button variant="outline" onClick={picker.open}>
+                  <UploadIcon />
+                  Import
+                </Button>
+                <Button onClick={openNew}>
+                  <PlusIcon />
+                  New
+                </Button>
+              </div>
             }
           />
         )}
