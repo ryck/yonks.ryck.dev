@@ -7,6 +7,8 @@ import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
 import { SuggestionsCard } from "@/components/yonks/suggestions-card"
+import { toast } from "sonner"
+
 import { useEvents } from "@/hooks/use-events"
 import { clearHash, useHash } from "@/hooks/use-hash"
 import { useNow } from "@/hooks/use-now"
@@ -14,7 +16,7 @@ import { type YonkEvent, sortEvents } from "@/lib/events"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
 import { site } from "@/lib/site"
-import { addEvent, removeEvent, updateEvent } from "@/lib/store"
+import { addEvent, removeEvent, restoreEvent, updateEvent } from "@/lib/store"
 import { cn } from "cn"
 
 export const Route = createFileRoute("/")({
@@ -159,6 +161,15 @@ function Home() {
   )
 }
 
+/** Deletes at once, with a few seconds to change your mind. */
+function deleteEvent(event: YonkEvent) {
+  const removed = removeEvent(event.id)
+  if (!removed) return
+  toast(`Deleted “${event.title}”`, {
+    action: { label: "Undo", onClick: () => restoreEvent(removed) },
+  })
+}
+
 /**
  * The events, mounted once storage has been read, so the cards there then are
  * the ones that fade in as they come into view.
@@ -184,7 +195,7 @@ function EventList({
               now={now}
               className="h-[100%]"
               onEdit={() => onEdit(event)}
-              onDelete={() => removeEvent(event.id)}
+              onDelete={() => deleteEvent(event)}
             />
           </CardItem>
         ))}

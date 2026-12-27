@@ -8,7 +8,14 @@ globalThis.localStorage = {
   setItem: (k: string, v: string) => void memory.set(k, v),
 } as Storage
 
-const { getEvents, importEvents } = await import("./store")
+const { getEvents, importEvents, removeEvent, restoreEvent } =
+  await import("./store")
+
+/** Empties storage and the store's own copy of it. */
+function reset() {
+  for (const e of getEvents()) removeEvent(e.id)
+  memory.clear()
+}
 
 const event = (id: string, title = id): YonkEvent => ({
   id,
@@ -21,12 +28,37 @@ const event = (id: string, title = id): YonkEvent => ({
 })
 
 describe("importEvents", () => {
-  beforeEach(() => memory.clear())
+  beforeEach(reset)
 
   it("adds new events and replaces ones with the same id", () => {
     importEvents([event("a"), event("b")])
     const result = importEvents([event("b", "B again"), event("c")])
     expect(result).toEqual({ added: 1, replaced: 1 })
     expect(getEvents().map((e) => e.title)).toEqual(["a", "B again", "c"])
+  })
+})
+
+describe("removeEvent and restoreEvent", () => {
+  beforeEach(reset)
+
+  it("put a deleted event back in its place", () => {
+    importEvents([event("a"), event("b"), event("c")])
+    const removed = removeEvent("b")
+    expect(removed?.index).toBe(1)
+    expect(getEvents().map((e) => e.id)).toEqual(["a", "c"])
+    restoreEvent(removed!)
+    expect(getEvents().map((e) => e.id)).toEqual(["a", "b", "c"])
+  })
+
+  it("don't restore twice", () => {
+    importEvents([event("a")])
+    const removed = removeEvent("a")!
+    restoreEvent(removed)
+    restoreEvent(removed)
+    expect(getEvents()).toHaveLength(1)
+  })
+
+  it("return nothing for an unknown id", () => {
+    expect(removeEvent("nope")).toBeNull()
   })
 })

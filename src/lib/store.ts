@@ -79,8 +79,23 @@ export function updateEvent(id: string, draft: EventDraft) {
   if (i !== -1) write(events.with(i, { ...events[i], ...draft }))
 }
 
-export function removeEvent(id: string) {
-  write(getEvents().filter((e) => e.id !== id))
+export type Removed = { event: YonkEvent; index: number }
+
+/** Deletes an event, and returns it with its place, for `restoreEvent`. */
+export function removeEvent(id: string): Removed | null {
+  const events = getEvents()
+  const index = events.findIndex((e) => e.id === id)
+  const event = events[index]
+  if (!event) return null
+  write(events.toSpliced(index, 1))
+  return { event, index }
+}
+
+/** Puts a deleted event back where it was, unless it's back already. */
+export function restoreEvent({ event, index }: Removed) {
+  const events = getEvents()
+  if (events.some((e) => e.id === event.id)) return
+  write(events.toSpliced(Math.min(index, events.length), 0, event))
 }
 
 /**
