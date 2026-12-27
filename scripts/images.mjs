@@ -1,7 +1,8 @@
 /**
  * Renders the share images into `public/`:
  * - og.gif, and og.mp4 with the same frames for apps that only animate
- *   `og:video` (Telegram): three event cards that rise into place, one after another.
+ *   `og:video` (Telegram): the text alone, then three event cards rising into place
+ *   one after another, as the site's lists bring cards in.
  * - apple-touch-icon.png, icon-192.png and icon-512.png: the mark on
  *   the dark page colour, padded for maskable icons.
  *
@@ -36,9 +37,11 @@ const PUBLIC = resolve(HERE, "../public")
 const TEMPLATE = resolve(HERE, "og-image.html")
 const RESOLVED = resolve(HERE, "og-image.resolved.html")
 
+const LEAD = 0.8 // seconds of the text alone
+const ENTER = 1 // seconds the entrance takes to settle
+const FPS = 30 // frames per second through the entrance
 const HOLD = 2.6 // seconds the finished card stays up
-const ENTER_STEPS = 24 // frames as the cards come in
-const ENTER_STEP = 0.05 // seconds per frame
+const DONE = 10 // a time long after every card has settled
 
 /** The mark for the icons: paper strokes and the amber dot. */
 const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -75,14 +78,14 @@ const html = readFileSync(TEMPLATE, "utf8")
   .replace("FONT_MONO", findFont("jetbrains-mono-latin-wght-normal"))
 
 /**
- * Frames as [progress, seconds]. The first is the finished card, as X and some
- * other sites show only that; the loop ends on it too, so the entrance's last
- * frame is dropped.
+ * Frames as [time, seconds shown]: the text alone, the cards coming in, then
+ * the finished card held. og.png is the finished card, rendered on its own.
  */
-const frames = [[1, HOLD]]
-for (let step = 0; step < ENTER_STEPS; step++) {
-  frames.push([step / ENTER_STEPS, ENTER_STEP])
+const frames = [[0, LEAD]]
+for (let step = 1; step < ENTER * FPS; step++) {
+  frames.push([step / FPS, 1 / FPS])
 }
+frames.push([DONE, HOLD])
 
 const browser = await chromium.launch()
 const dir = mkdtempSync(join(tmpdir(), "og-gif-"))
@@ -107,8 +110,8 @@ try {
   await page.evaluate(() => document.fonts.ready)
 
   const list = []
-  for (const [index, [progress, seconds]] of frames.entries()) {
-    await page.evaluate((t) => window.setProgress(t), progress)
+  for (const [index, [time, seconds]] of frames.entries()) {
+    await page.evaluate((t) => window.setTime(t), time)
     const file = join(dir, `${index}.png`)
     await page.screenshot({ path: file })
     list.push(`file '${file}'`, `duration ${seconds}`)
@@ -151,8 +154,11 @@ try {
     "-an",
     resolve(PUBLIC, "og.mp4"),
   ])
-  // A still for anything that wants a PNG: the first, finished frame.
-  execFileSync("cp", [join(dir, "0.png"), resolve(PUBLIC, "og.png")])
+  // A still for anything that wants a PNG: the finished card, the last frame.
+  execFileSync("cp", [
+    join(dir, `${frames.length - 1}.png`),
+    resolve(PUBLIC, "og.png"),
+  ])
 } finally {
   await browser.close()
   rmSync(dir, { recursive: true })
