@@ -1,0 +1,339 @@
+import { CalendarIcon, CheckIcon } from "lucide-react"
+import { useId, useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import {
+  EmojiPicker,
+  EmojiPickerContent,
+  EmojiPickerFooter,
+  EmojiPickerSearch,
+} from "@/components/ui/emoji-picker"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Textarea } from "@/components/ui/textarea"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { useNow } from "@/hooks/use-now"
+import { COLORS, COLOR_KEYS, type ColorKey, gradient } from "@/lib/colors"
+import { type EventDraft, UNITS, type Unit } from "@/lib/events"
+import { cn } from "@/lib/utils"
+
+import { EventCard } from "./event-card"
+
+const UNIT_LABELS: Record<Unit, string> = {
+  minutes: "Minutes",
+  hours: "Hours",
+  days: "Days",
+  weeks: "Weeks",
+  months: "Months",
+  years: "Years",
+  combined: "Combined",
+}
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+})
+
+function pad(n: number) {
+  return String(n).padStart(2, "0")
+}
+
+/** A local day and an "HH:mm" time, joined into one instant. */
+function combine(day: Date, time: string): Date {
+  const [h = 0, m = 0] = time.split(":").map(Number)
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m)
+}
+
+const BLANK: EventDraft = {
+  emoji: "🎉",
+  title: "",
+  date: "",
+  unit: "days",
+  color: "sky",
+}
+
+export function EventDialog({
+  open,
+  onOpenChange,
+  initial,
+  onSave,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** The event being edited; a new one when absent. */
+  initial?: EventDraft
+  onSave: (draft: EventDraft) => void
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
+        {/* Mounted per opening, so the form starts from `initial` each time. */}
+        {open && (
+          <EventForm
+            initial={initial}
+            onSave={(draft) => {
+              onSave(draft)
+              onOpenChange(false)
+            }}
+            onCancel={() => onOpenChange(false)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EventForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial?: EventDraft
+  onSave: (draft: EventDraft) => void
+  onCancel: () => void
+}) {
+  const start = initial ?? BLANK
+  const startDate = start.date ? new Date(start.date) : undefined
+  const now = useNow(1000)
+  const ids = useId()
+
+  const [emoji, setEmoji] = useState(start.emoji)
+  const [emojiOpen, setEmojiOpen] = useState(false)
+  const [title, setTitle] = useState(start.title)
+  const [day, setDay] = useState<Date | undefined>(startDate)
+  const [dayOpen, setDayOpen] = useState(false)
+  const [time, setTime] = useState(
+    startDate
+      ? `${pad(startDate.getHours())}:${pad(startDate.getMinutes())}`
+      : "00:00"
+  )
+  const [unit, setUnit] = useState<Unit>(start.unit)
+  const [color, setColor] = useState<ColorKey>(start.color)
+  const [notes, setNotes] = useState(start.notes ?? "")
+  const [submitted, setSubmitted] = useState(false)
+
+  const draft: EventDraft = {
+    emoji,
+    title: title.trim(),
+    date: day ? combine(day, time).toISOString() : "",
+    unit,
+    color,
+    notes: notes.trim() || undefined,
+    suggestion: initial?.suggestion,
+  }
+  const titleMissing = draft.title === ""
+  const dayMissing = !day
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setSubmitted(true)
+    if (titleMissing || dayMissing) return
+    onSave(draft)
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-5" noValidate>
+      <DialogHeader>
+        <DialogTitle>{initial ? "Edit event" : "New event"}</DialogTitle>
+        <DialogDescription>
+          A date in the past counts up, one in the future counts down.
+        </DialogDescription>
+      </DialogHeader>
+
+      {/* The preview, live with every change below. */}
+      <EventCard event={draft} now={now} />
+
+      <div className="grid grid-cols-[auto_1fr] gap-3">
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-emoji`}>Icon</Label>
+          <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
+            <PopoverTrigger
+              id={`${ids}-emoji`}
+              render={
+                <Button
+                  variant="outline"
+                  className="size-9 text-xl"
+                  aria-label={`Icon: ${emoji}. Change`}
+                />
+              }
+            >
+              {emoji}
+            </PopoverTrigger>
+            <PopoverContent className="w-fit p-0" align="start">
+              <EmojiPicker
+                className="h-80"
+                onEmojiSelect={(selected) => {
+                  setEmoji(selected.emoji)
+                  setEmojiOpen(false)
+                }}
+              >
+                <EmojiPickerSearch />
+                <EmojiPickerContent />
+                <EmojiPickerFooter />
+              </EmojiPicker>
+            </PopoverContent>
+          </Popover>
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-title`}>Title</Label>
+          <Input
+            id={`${ids}-title`}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="My birthday"
+            autoComplete="off"
+            maxLength={80}
+            aria-invalid={submitted && titleMissing}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-[1fr_auto] gap-3">
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-day`}>Date</Label>
+          <Popover open={dayOpen} onOpenChange={setDayOpen}>
+            <PopoverTrigger
+              id={`${ids}-day`}
+              render={
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "justify-start font-normal",
+                    !day && "text-muted-foreground"
+                  )}
+                  aria-invalid={submitted && dayMissing}
+                />
+              }
+            >
+              <CalendarIcon />
+              {day ? dayFormat.format(day) : "Pick a date"}
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={day}
+                defaultMonth={day ?? now}
+                captionLayout="dropdown"
+                startMonth={new Date(1900, 0)}
+                endMonth={new Date(now.getFullYear() + 100, 11)}
+                onSelect={(selected) => {
+                  setDay(selected)
+                  setDayOpen(false)
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-time`}>Time</Label>
+          <Input
+            id={`${ids}-time`}
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value || "00:00")}
+            className="w-28 [&::-webkit-calendar-picker-indicator]:hidden"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        <Label id={`${ids}-unit`}>Unit</Label>
+        <ToggleGroup
+          aria-labelledby={`${ids}-unit`}
+          variant="outline"
+          size="sm"
+          spacing={1}
+          className="flex w-full flex-wrap"
+          value={[unit]}
+          onValueChange={(value) => {
+            const next = value[0] as Unit | undefined
+            if (next) setUnit(next)
+          }}
+        >
+          {UNITS.map((u) => (
+            <ToggleGroupItem key={u} value={u} className="px-2.5">
+              {UNIT_LABELS[u]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-2 text-sm leading-none font-medium">
+          Colour
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {COLOR_KEYS.map((key) => (
+            <label
+              key={key}
+              title={COLORS[key].label}
+              className="relative grid size-8 cursor-pointer place-items-center rounded-full ring-offset-2 ring-offset-popover has-checked:ring-2 has-checked:ring-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring"
+              style={{ backgroundImage: gradient(key) }}
+            >
+              <input
+                type="radio"
+                name={`${ids}-color`}
+                value={key}
+                checked={color === key}
+                onChange={() => setColor(key)}
+                className="sr-only"
+              />
+              <span className="sr-only">{COLORS[key].label}</span>
+              {color === key && (
+                <CheckIcon aria-hidden className="size-4 text-white" />
+              )}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid gap-2">
+        <Label htmlFor={`${ids}-notes`}>
+          Notes{" "}
+          <span className="font-normal text-muted-foreground">(optional)</span>
+        </Label>
+        <Textarea
+          id={`${ids}-notes`}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Anything worth remembering"
+          maxLength={500}
+          rows={3}
+        />
+      </div>
+
+      {submitted && (titleMissing || dayMissing) && (
+        <p role="alert" className="text-sm text-destructive">
+          {titleMissing && dayMissing
+            ? "Give it a title and a date."
+            : titleMissing
+              ? "Give it a title."
+              : "Pick a date."}
+        </p>
+      )}
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit">{initial ? "Save" : "Add event"}</Button>
+      </DialogFooter>
+    </form>
+  )
+}
