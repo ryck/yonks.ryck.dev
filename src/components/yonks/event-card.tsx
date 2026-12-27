@@ -38,7 +38,7 @@ import {
 import { gradient } from "@/lib/colors"
 import { type Count, count } from "@/lib/duration"
 import { type EventDraft, UNITS, occurrence, ordinal } from "@/lib/events"
-import { type Milestone, milestones } from "@/lib/milestones"
+import { milestoneLabel, milestones } from "@/lib/milestones"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
 import { shareUrl } from "@/lib/share"
@@ -116,14 +116,6 @@ function addToCalendar(event: EventDraft & { id?: string }) {
     toIcs({ ...event, id: event.id }),
     "text/calendar"
   )
-}
-
-const milestoneNumber = new Intl.NumberFormat("en-GB")
-
-/** "1,500 days", "1 year". */
-function milestoneText(m: Milestone): string {
-  const unit = m.n === 1 ? m.unit.slice(0, -1) : m.unit
-  return `${milestoneNumber.format(m.n)} ${unit}`
 }
 
 /** Copies a link that offers the event to whoever opens it. */
@@ -302,10 +294,10 @@ export function EventCard({
                       >
                         <span className="whitespace-nowrap">
                           <span className="font-semibold">
-                            {milestoneNumber.format(m.n)}
+                            {milestoneLabel(m).n}
                           </span>{" "}
                           <span className="text-muted-foreground">
-                            {milestoneText(m).split(" ")[1]}
+                            {milestoneLabel(m).unit}
                             {m.toGo && " to go"}
                           </span>
                         </span>

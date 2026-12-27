@@ -1,11 +1,4 @@
-import {
-  addDays,
-  addHours,
-  addMinutes,
-  addMonths,
-  addWeeks,
-  addYears,
-} from "date-fns"
+import { addDays, addHours, addMinutes, addMonths, addWeeks } from "date-fns"
 
 export type MilestoneUnit =
   | "years"
@@ -25,7 +18,8 @@ export type Milestone = {
 }
 
 const ADD: Record<MilestoneUnit, (date: Date, n: number) => Date> = {
-  years: addYears,
+  // In months, so half years work: addMonths clamps to the month's end.
+  years: (date, n) => addMonths(date, n * 12),
   months: addMonths,
   weeks: addWeeks,
   days: addDays,
@@ -35,7 +29,7 @@ const ADD: Record<MilestoneUnit, (date: Date, n: number) => Date> = {
 
 /** Below these, round numbers come too often to be worth marking. */
 const FLOOR: Record<MilestoneUnit, number> = {
-  years: 1,
+  years: 0.5,
   months: 50,
   weeks: 100,
   days: 1000,
@@ -43,10 +37,13 @@ const FLOOR: Record<MilestoneUnit, number> = {
   minutes: 1_000_000,
 }
 
-/** The round numbers for a unit, smallest first: every year; else 1, 1.5, 2, 2.5 and 5 × 10ⁿ. */
+/**
+ * The round numbers for a unit, smallest first: every half year; else 1, 1.5,
+ * 2, 2.5 and 5 × 10ⁿ.
+ */
 function* candidates(unit: MilestoneUnit): Generator<number> {
   if (unit === "years") {
-    for (let n = 1; n <= 10_000; n++) yield n
+    for (let n = 0.5; n <= 10_000; n += 0.5) yield n
     return
   }
   for (let power = 1; power <= 1e12; power *= 10) {
@@ -84,4 +81,20 @@ export function milestones(date: Date, now: Date, limit = 3): Milestone[] {
   return found
     .toSorted((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, limit)
+}
+
+const number = new Intl.NumberFormat("en-GB")
+
+/**
+ * A milestone as figure and unit: "1,500" "days", "4½" "years", "1" "year",
+ * and half a year as "6" "months".
+ */
+export function milestoneLabel(m: Milestone): { n: string; unit: string } {
+  if (m.unit === "years" && m.n === 0.5) return { n: "6", unit: "months" }
+  const whole = Math.floor(m.n)
+  const n =
+    m.n === whole
+      ? number.format(m.n)
+      : `${whole === 0 ? "" : number.format(whole)}½`
+  return { n, unit: m.n === 1 ? m.unit.slice(0, -1) : m.unit }
 }
