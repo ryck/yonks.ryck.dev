@@ -48,6 +48,12 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   year: "numeric",
 })
+/** "4 May 1956": a yearly event's first date, short enough for the menu. */
+const yearlyFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+})
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
@@ -372,7 +378,7 @@ export function EventCard({
               (event.repeat === "yearly" ? (
                 <DropdownMenuItem disabled>
                   <RepeatIcon />
-                  Every year from {formatDate(first)}
+                  Yearly · {yearlyFormat.format(first)}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem disabled>
