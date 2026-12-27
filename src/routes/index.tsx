@@ -16,7 +16,7 @@ import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
 import { site } from "@/lib/site"
 import { addEvent, removeEvent, updateEvent } from "@/lib/store"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 export const Route = createFileRoute("/")({
   head: () => ({

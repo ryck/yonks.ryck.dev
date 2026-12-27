@@ -28,7 +28,7 @@ import type { EventDraft } from "@/lib/events"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
 import { shareUrl } from "@/lib/share"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 import { usePointerGlow } from "./pointer-glow"
 

@@ -1,7 +1,7 @@
 import { AnimatePresence } from "motion/react"
 
 import { SUGGESTIONS, type Suggestion, toDraft } from "@/data/suggestions"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 import { CardItem, useCardReveal } from "./card-motion"
 import { EventCard } from "./event-card"

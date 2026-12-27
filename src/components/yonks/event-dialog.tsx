@@ -59,7 +59,7 @@ import {
   isCustomColor,
 } from "@/lib/colors"
 import { type EventDraft, UNITS, type Unit } from "@/lib/events"
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 
 import { EventCard } from "./event-card"
 
