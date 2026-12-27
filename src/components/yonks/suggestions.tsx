@@ -1,9 +1,9 @@
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence } from "motion/react"
 
 import { SUGGESTIONS, type Suggestion, toDraft } from "@/data/suggestions"
 import { cn } from "@/lib/utils"
 
-import { useCardReveal } from "./card-motion"
+import { CardItem, useCardReveal } from "./card-motion"
 import { EventCard } from "./event-card"
 
 /** One-tap events, as event cards, minus the ones already added. */
@@ -20,7 +20,6 @@ export function Suggestions({
   className?: string
 }) {
   const available = SUGGESTIONS.filter((s) => !added.has(s.id))
-  // One stagger across both groups, in the order they read.
   const reveal = useCardReveal(available.map((s) => s.id))
   if (available.length === 0) return null
 
@@ -41,14 +40,14 @@ export function Suggestions({
           <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
             <AnimatePresence mode="popLayout">
               {items.map((s) => (
-                <motion.li key={s.id} layout {...reveal(s.id)}>
+                <CardItem key={s.id} id={s.id} reveal={reveal}>
                   <EventCard
                     event={toDraft(s, now)}
                     now={now}
                     onAdd={() => onAdd(s)}
                     className="h-full"
                   />
-                </motion.li>
+                </CardItem>
               ))}
             </AnimatePresence>
           </ul>
