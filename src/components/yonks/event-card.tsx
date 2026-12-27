@@ -121,7 +121,7 @@ export function EventCard({
             <p className="text-lg font-semibold text-white/85">Pick a date</p>
           )}
         </div>
-        <h3 className="mt-1 truncate text-sm font-medium text-white/85">
+        <h3 className="mt-1 truncate text-lg font-medium text-white/85">
           {title}
         </h3>
       </div>
