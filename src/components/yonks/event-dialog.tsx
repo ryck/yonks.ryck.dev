@@ -1,9 +1,23 @@
-import { CalendarIcon, CheckIcon, ClockIcon } from "lucide-react"
+import {
+  CalendarIcon,
+  CheckIcon,
+  ChevronsUpDownIcon,
+  ClockIcon,
+  HourglassIcon,
+} from "lucide-react"
 import { useId, useState } from "react"
 
 import { EmojiPicker } from "@/components/reui/emoji-picker"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
 import {
   Dialog,
   DialogContent,
@@ -30,7 +44,6 @@ import {
   TimePickerTrigger,
   TimePickerValue,
 } from "@/components/reui/time-picker"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useNow } from "@/hooks/use-now"
 import { COLORS, COLOR_KEYS, type ColorKey, gradient } from "@/lib/colors"
 import { type EventDraft, UNITS, type Unit } from "@/lib/events"
@@ -136,6 +149,7 @@ function EventForm({
       : "00:00"
   )
   const [unit, setUnit] = useState<Unit>(start.unit)
+  const [unitOpen, setUnitOpen] = useState(false)
   const [color, setColor] = useState<ColorKey>(start.color)
   const [notes, setNotes] = useState(start.notes ?? "")
   const [submitted, setSubmitted] = useState(false)
@@ -259,25 +273,46 @@ function EventForm({
       </div>
 
       <div className="grid gap-2">
-        <Label id={`${ids}-unit`}>Unit</Label>
-        <ToggleGroup
-          aria-labelledby={`${ids}-unit`}
-          variant="outline"
-          size="sm"
-          spacing={1}
-          className="flex w-full flex-wrap"
-          value={[unit]}
-          onValueChange={(value) => {
-            const next = value[0] as Unit | undefined
-            if (next) setUnit(next)
-          }}
-        >
-          {UNITS.map((u) => (
-            <ToggleGroupItem key={u} value={u} className="px-2.5">
-              {UNIT_LABELS[u]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <Label htmlFor={`${ids}-unit`}>Unit</Label>
+        {/* A combobox: shadcn's Popover with a Command list. */}
+        <Popover open={unitOpen} onOpenChange={setUnitOpen}>
+          <PopoverTrigger
+            id={`${ids}-unit`}
+            render={
+              <Button
+                variant="outline"
+                className="justify-start font-normal"
+              />
+            }
+          >
+            <HourglassIcon />
+            {UNIT_LABELS[unit]}
+            <ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-(--anchor-width) p-0">
+            <Command>
+              <CommandInput placeholder="Search units…" />
+              <CommandList>
+                <CommandEmpty>No unit found.</CommandEmpty>
+                <CommandGroup>
+                  {UNITS.map((u) => (
+                    <CommandItem
+                      key={u}
+                      value={UNIT_LABELS[u]}
+                      data-checked={unit === u}
+                      onSelect={() => {
+                        setUnit(u)
+                        setUnitOpen(false)
+                      }}
+                    >
+                      {UNIT_LABELS[u]}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <fieldset className="grid gap-2">
