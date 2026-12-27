@@ -8,17 +8,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { type Suggestion, SUGGESTIONS, toDraft } from "@/data/suggestions"
+import { SUGGESTIONS, toDraft } from "@/data/suggestions"
 import { useEvents } from "@/hooks/use-events"
 import { useNow } from "@/hooks/use-now"
 import { addEvent } from "@/lib/store"
 
 import { StaticSuggestions } from "./static-suggestions"
 import { Suggestions } from "./suggestions"
-
-function addSuggestion(suggestion: Suggestion) {
-  addEvent(toDraft(suggestion, new Date()))
-}
 
 /**
  * The suggestions in a card, with a title, a line under it and an action at
@@ -28,11 +24,14 @@ export function SuggestionsCard({
   title,
   description,
   action,
+  onAdded,
   className,
 }: {
   title: string
   description: string
   action?: ReactNode
+  /** After a suggestion has been added. */
+  onAdded?: () => void
   className?: string
 }) {
   const events = useEvents()
@@ -59,7 +58,14 @@ export function SuggestionsCard({
             You’ve added every suggestion.
           </p>
         ) : (
-          <Suggestions added={added} now={now} onAdd={addSuggestion} />
+          <Suggestions
+            added={added}
+            now={now}
+            onAdd={(suggestion) => {
+              addEvent(toDraft(suggestion, new Date()))
+              onAdded?.()
+            }}
+          />
         )}
       </CardContent>
     </Card>

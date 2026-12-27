@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
 import { ArrowLeftIcon } from "lucide-react"
 
 import { SiteShell } from "@/components/site-shell"
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/suggestions")({
 })
 
 function SuggestionsPage() {
+  const navigate = useNavigate()
   return (
     <SiteShell>
       <main className="mx-auto max-w-5xl px-6 py-10 sm:py-14">
@@ -51,6 +52,8 @@ function SuggestionsPage() {
 
         <SuggestionsCard
           className="mt-10"
+          // Home, where the new event is.
+          onAdded={() => void navigate({ to: "/" })}
           title="Ready to count"
           description="Dates that come round every year, and a few that won’t."
           action={
