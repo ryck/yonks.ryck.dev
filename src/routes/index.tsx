@@ -123,18 +123,13 @@ function Home() {
               </CardAction>
             </CardHeader>
             <CardContent>
-              <Suggestions
-                added={added}
-                now={now}
-                onAdd={addSuggestion}
-                className="lg:grid-cols-3"
-              />
+              <Suggestions added={added} now={now} onAdd={addSuggestion} />
             </CardContent>
           </Card>
         )}
 
         {sorted && sorted.length > 0 && (
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2">
             {sorted.map((event) => (
               <li key={event.id}>
                 <EventCard
