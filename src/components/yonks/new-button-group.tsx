@@ -1,8 +1,14 @@
-import { DownloadIcon, EllipsisIcon, UploadIcon } from "lucide-react"
+import {
+  ChevronDownIcon,
+  DownloadIcon,
+  PlusIcon,
+  UploadIcon,
+} from "lucide-react"
 import { type ChangeEvent, useRef } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +20,7 @@ import { download } from "@/lib/download"
 import { getEvents, importEvents } from "@/lib/store"
 
 /** Saves every event to a JSON file: the way to move them to another browser. */
-export function exportEvents() {
+function exportEvents() {
   const backup = toBackup(getEvents())
   download(
     backupFileName(),
@@ -50,7 +56,7 @@ async function onFile(event: ChangeEvent<HTMLInputElement>) {
  * Import's file picker: render `input` once, and call `open` from a button or
  * a menu item. Only the file's contents are read, in the browser.
  */
-export function useImport() {
+function useImport() {
   const ref = useRef<HTMLInputElement>(null)
   const input = (
     <input
@@ -66,29 +72,43 @@ export function useImport() {
   return { input, open: () => ref.current?.click() }
 }
 
-/** Export and Import, beside Suggestions and New once there are events. */
-export function BackupMenu() {
+/**
+ * New, the main action, split from a chevron that opens Import and Export:
+ * one control wherever an event can be added. Export needs events to save.
+ */
+export function NewButtonGroup({
+  onNew,
+  canExport,
+}: {
+  onNew: () => void
+  canExport: boolean
+}) {
   const picker = useImport()
   return (
-    <>
+    <ButtonGroup>
       {picker.input}
+      <Button onClick={onNew}>
+        <PlusIcon />
+        New
+      </Button>
+      <ButtonGroupSeparator className="bg-primary-foreground/30" />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="outline" size="icon" aria-label="More" />}
+          render={<Button size="icon" aria-label="Import or export events" />}
         >
-          <EllipsisIcon />
+          <ChevronDownIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
-          <DropdownMenuItem onClick={exportEvents}>
-            <DownloadIcon />
-            Export events
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={picker.open}>
             <UploadIcon />
             Import events
           </DropdownMenuItem>
+          <DropdownMenuItem disabled={!canExport} onClick={exportEvents}>
+            <DownloadIcon />
+            Export events
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </>
+    </ButtonGroup>
   )
 }

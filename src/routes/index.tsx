@@ -1,11 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router"
-import { PlusIcon, SparklesIcon, UploadIcon } from "lucide-react"
+import { SparklesIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import { useMemo, useState } from "react"
 
 import { SiteShell } from "@/components/site-shell"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { BackupMenu, useImport } from "@/components/yonks/backup-menu"
+import { buttonVariants } from "@/components/ui/button"
+import { NewButtonGroup } from "@/components/yonks/new-button-group"
 import { EventCard } from "@/components/yonks/event-card"
 import { CardItem, useCardReveal } from "@/components/yonks/card-motion"
 import { EventDialog } from "@/components/yonks/event-dialog"
@@ -50,7 +50,6 @@ function Home() {
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<YonkEvent | undefined>()
-  const picker = useImport()
   const hash = useHash()
   const shared = useMemo(() => decodeShare(hash), [hash])
 
@@ -103,11 +102,7 @@ function Home() {
               <SparklesIcon />
               Suggestions
             </Link>
-            <BackupMenu />
-            <Button onClick={openNew}>
-              <PlusIcon />
-              New
-            </Button>
+            <NewButtonGroup onNew={openNew} canExport />
           </div>
         )}
 
@@ -116,19 +111,7 @@ function Home() {
             className={cn("mt-10", beforeRead)}
             title="Nothing counted yet"
             description="Start from a suggestion, or add your own."
-            action={
-              <div className="flex gap-2">
-                {picker.input}
-                <Button variant="outline" onClick={picker.open}>
-                  <UploadIcon />
-                  Import
-                </Button>
-                <Button onClick={openNew}>
-                  <PlusIcon />
-                  New
-                </Button>
-              </div>
-            }
+            action={<NewButtonGroup onNew={openNew} canExport={false} />}
           />
         )}
 
