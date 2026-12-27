@@ -18,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { gradient } from "@/lib/colors"
-import { countSize } from "@/lib/count-size"
 import { count } from "@/lib/duration"
 import type { EventDraft } from "@/lib/events"
 import { cn } from "@/lib/utils"
@@ -104,10 +103,9 @@ export function EventCard({
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {c ? (
             <p
-              className={cn(
-                "flex flex-wrap items-baseline gap-x-[0.3em] leading-tight font-semibold tracking-tight tabular-nums",
-                countSize(c.parts)
-              )}
+              // One size for every count, so cards look alike and nothing
+              // shifts as a count grows or the unit changes.
+              className="flex flex-wrap items-baseline gap-x-[0.3em] text-3xl leading-tight font-semibold tracking-tight tabular-nums"
             >
               {c.parts.map((p) => (
                 <span key={p.unit} className="whitespace-nowrap">
