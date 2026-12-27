@@ -1,7 +1,7 @@
 /**
  * Renders the share images into `public/`:
  * - og.gif, and og.mp4 with the same frames for apps that only animate
- *   `og:video` (Telegram): three event cards whose values count up from zero.
+ *   `og:video` (Telegram): three event cards that rise into place, one after another.
  * - apple-touch-icon.png, icon-192.png and icon-512.png: the mark on
  *   the dark page colour, padded for maskable icons.
  *
@@ -37,8 +37,8 @@ const TEMPLATE = resolve(HERE, "og-image.html")
 const RESOLVED = resolve(HERE, "og-image.resolved.html")
 
 const HOLD = 2.6 // seconds the finished card stays up
-const COUNT_STEPS = 24 // frames in the count-up
-const COUNT_STEP = 0.05 // seconds per count-up frame
+const ENTER_STEPS = 24 // frames as the cards come in
+const ENTER_STEP = 0.05 // seconds per frame
 
 /** The mark for the icons: paper strokes and the amber dot. */
 const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -76,12 +76,12 @@ const html = readFileSync(TEMPLATE, "utf8")
 
 /**
  * Frames as [progress, seconds]. The first is the finished card, as X and some
- * other sites show only that; the loop ends on it too, so the count-up's last
+ * other sites show only that; the loop ends on it too, so the entrance's last
  * frame is dropped.
  */
 const frames = [[1, HOLD]]
-for (let step = 0; step < COUNT_STEPS; step++) {
-  frames.push([step / COUNT_STEPS, COUNT_STEP])
+for (let step = 0; step < ENTER_STEPS; step++) {
+  frames.push([step / ENTER_STEPS, ENTER_STEP])
 }
 
 const browser = await chromium.launch()
