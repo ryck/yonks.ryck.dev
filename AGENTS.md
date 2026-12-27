@@ -10,5 +10,5 @@ Web version of the Yonks day counter (https://yonks.app), served at https://yonk
 - Don't link to yonks.app from the site; the README mentions it.
 - `cn` is the [`cn` package](https://github.com/shadcn-ui/cn) (shadcn's drop-in for clsx + tailwind-merge), imported `from "cn"` everywhere, as the shadcn CLI writes it. There is no `src/lib/utils.ts`.
 - Navigating elements are links: use `buttonVariants` on `<Link>`/`<a>`, or `Button` with `nativeButton={false}` and `render`.
-- Before committing: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build`.
+- Before committing: `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` (Playwright, against the build in `tests/e2e/`; every test fails on a page or console error, and `a11y.spec.ts` runs axe).
 - Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). No AI attribution lines in commits or PRs.

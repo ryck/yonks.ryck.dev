@@ -1,0 +1,51 @@
+import { addSuggestions, expect, openMenu, test } from "./fixtures"
+
+test("a first visit gets the intro and the suggestions", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Count the moments that count."
+  )
+  await expect(page.getByText("Nothing counted yet")).toBeVisible()
+  // The live, grouped suggestions replace the prerendered placeholders.
+  await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+})
+
+test("a suggestion becomes an event, and takes you home", async ({ page }) => {
+  await addSuggestions(page, "Moon landing")
+  const card = page.locator("main li").first()
+  await expect(card).toContainText("Moon landing")
+  await expect(card).toContainText(/since/i)
+  // The intro is for a first visit only.
+  await expect(page.getByText("Count the moments that count.")).toHaveCount(0)
+})
+
+test("events stay after a reload", async ({ page }) => {
+  await addSuggestions(page, "Christmas")
+  await page.reload()
+  await expect(page.locator("main li")).toHaveCount(1)
+  // No flash of the first-visit content for someone with events.
+  await expect(page.getByText("Nothing counted yet")).toHaveCount(0)
+})
+
+test("a saved count opens in every other unit", async ({ page }) => {
+  await addSuggestions(page, "Moon landing")
+  await page.getByRole("button", { name: /in other units/ }).click()
+  const popover = page.locator("[data-slot=popover-content]")
+  await expect(popover).toContainText("Since Moon landing")
+  await expect(popover).toContainText("minutes")
+  await expect(popover).toContainText("weeks")
+})
+
+test("an event can be edited and deleted", async ({ page }) => {
+  await addSuggestions(page, "Christmas")
+  await openMenu(page, "Christmas")
+  await page.getByRole("menuitem", { name: "Edit" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("textbox", { name: "Title" }).fill("Xmas")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(page.locator("main li").first()).toContainText("Xmas")
+
+  await openMenu(page, "Xmas")
+  await page.getByRole("menuitem", { name: "Delete" }).click()
+  await expect(page.locator("main li h3", { hasText: "Xmas" })).toHaveCount(0)
+})
