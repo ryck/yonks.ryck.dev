@@ -1,8 +1,8 @@
 import { type EventDraft, type YonkEvent, parseEvents } from "./events"
 
 /**
- * The events, kept in `sessionStorage` and nowhere else: they last as long as
- * the tab, and nothing leaves the browser.
+ * The events, kept in `localStorage` and nowhere else: they stay in this
+ * browser between visits, and nothing leaves it.
  */
 const KEY = "yonks:events"
 
@@ -13,7 +13,7 @@ let cache: YonkEvent[] | undefined
 
 function read(): YonkEvent[] {
   try {
-    return parseEvents(sessionStorage.getItem(KEY))
+    return parseEvents(localStorage.getItem(KEY))
   } catch {
     // Storage blocked: keep the events in memory for this page instead.
     return []
@@ -23,7 +23,7 @@ function read(): YonkEvent[] {
 function write(events: YonkEvent[]) {
   cache = events
   try {
-    sessionStorage.setItem(KEY, JSON.stringify(events))
+    localStorage.setItem(KEY, JSON.stringify(events))
   } catch {
     // As above.
   }
@@ -35,9 +35,20 @@ export function getEvents(): YonkEvent[] {
   return cache
 }
 
+/** Another tab's write: drop this tab's copy and re-read. */
+function onStorage(event: StorageEvent) {
+  if (event.key !== KEY && event.key !== null) return
+  cache = undefined
+  for (const listener of listeners) listener()
+}
+
 export function subscribe(listener: Listener): () => void {
+  if (listeners.size === 0) window.addEventListener("storage", onStorage)
   listeners.add(listener)
-  return () => listeners.delete(listener)
+  return () => {
+    listeners.delete(listener)
+    if (listeners.size === 0) window.removeEventListener("storage", onStorage)
+  }
 }
 
 function newId(): string {

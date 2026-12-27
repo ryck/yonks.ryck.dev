@@ -161,9 +161,6 @@ function EventForm({
             onValueChange={(value) => {
               if (value) setEmoji(value)
             }}
-            // In memory: nothing beyond the events goes into storage.
-            recentStorageKey={null}
-            skinToneStorageKey={null}
             className="size-9 text-xl"
           />
         </div>

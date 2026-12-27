@@ -4,7 +4,7 @@ Web version of the Yonks day counter (https://yonks.app), served at https://yonk
 
 - Stack: TanStack Start (prerendered, static `dist/client`), React 19, Tailwind v4, shadcn/ui `base-nova` on Base UI. pnpm.
 - Keep the chrome in step with the sibling sites (dotfiles.ryck.dev, trmnl-x.ryck.dev, shadcn-family-tree, rtk-query-devtools): `src/lib/link.ts`, `src/components/theme-toggle.tsx`, `site-header.tsx`, `site-footer.tsx` and the palette in `src/styles/globals.css`.
-- Events live only in `sessionStorage` (`src/lib/store.ts`); no server, no network calls for data. The prerendered HTML cannot know them, so `useEvents()` is `null` until hydration: render nothing that depends on them, or on the current time, before then.
+- Events live only in `localStorage` (`src/lib/store.ts`); no server, no network calls for data. The prerendered HTML cannot know them, so `useEvents()` is `null` until hydration: render nothing that depends on them, or on the current time, before then.
 - The emoji picker is `src/components/reui/emoji-picker.tsx`, from `pnpm dlx shadcn@latest add @reui/c-emoji-picker-1`. Like `src/components/ui/**`, it is registry code: don't hand-edit it beyond the `cn` import (the CLI writes `from "cn"`; this repo uses `@/lib/utils`). Lint exemptions for both live in `.oxlintrc.json`.
 - Don't link to yonks.app from the site; the README mentions it.
 - Navigating elements are links: use `buttonVariants` on `<Link>`/`<a>`, or `Button` with `nativeButton={false}` and `render`.
