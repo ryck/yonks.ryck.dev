@@ -35,6 +35,12 @@ function stampServiceWorker(): Plugin {
 }
 
 const config = defineConfig({
+  // One address for the preview server. On "localhost" it listened on ::1
+  // only, and prerendering (which fetches each page from it) could fail:
+  // Node tries ::1 and 127.0.0.1 in turn, gives ::1 just 250ms, and a busy
+  // build used that up rendering, then found nothing on 127.0.0.1. The
+  // Playwright tests and screenshot script use this server too.
+  preview: { host: "127.0.0.1" },
   resolve: {
     tsconfigPaths: true,
     dedupe: ["react", "react-dom"],

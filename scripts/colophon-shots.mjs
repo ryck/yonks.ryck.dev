@@ -9,7 +9,7 @@ import { resolve } from "node:path"
 
 import { chromium } from "playwright"
 
-const SITE = process.env.SITE ?? "http://localhost:4799"
+const SITE = process.env.SITE ?? "http://127.0.0.1:4799"
 const OUT = resolve(import.meta.dirname, "../public/colophon")
 mkdirSync(OUT, { recursive: true })
 

@@ -12,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:4799",
+    baseURL: "http://127.0.0.1:4799",
     trace: "retain-on-failure",
   },
   // In zones either side of UTC, so dates must follow the browser's.
@@ -28,7 +28,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm preview --port 4799 --strictPort",
-    url: "http://localhost:4799",
+    url: "http://127.0.0.1:4799",
     reuseExistingServer: !process.env.CI,
   },
 })
