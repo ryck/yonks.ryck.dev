@@ -20,9 +20,7 @@ import * as code from "@/data/colophon-code"
 import type { Example } from "@/data/colophon-code"
 import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
-import { textLink } from "@/lib/link"
 import { pageTitle, seo } from "@/lib/seo"
-import { site } from "@/lib/site"
 
 const TITLE = pageTitle("Colophon")
 const DESCRIPTION =
@@ -54,7 +52,6 @@ const toc: TableOfContentsItem[] = [
   { id: "performance", title: "Performance", depth: 2 },
   { id: "testing", title: "Testing", depth: 2 },
   { id: "pitfalls", title: "Common pitfalls", depth: 2 },
-  { id: "credits", title: "Credits", depth: 2 },
 ]
 
 function Colophon() {
@@ -403,21 +400,6 @@ function Colophon() {
                 test id where nothing else fits.
               </Pitfall>
             </ul>
-          </Section>
-
-          <Section id="credits" title="Credits">
-            <P>
-              Made by{" "}
-              <a href="https://ryck.dev" className={textLink}>
-                ryck
-              </a>
-              , after the yonks app. The emoji are your system’s own; the type
-              is Inter and JetBrains Mono. The code is{" "}
-              <a href={site.github} className={textLink}>
-                on GitHub
-              </a>
-              .
-            </P>
           </Section>
         </PageContentsBody>
       </main>
