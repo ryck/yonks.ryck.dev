@@ -147,6 +147,8 @@ test("from another page, a sort shortcut sorts and goes home", async ({
 }) => {
   await seed(page)
   await page.goto("/suggestions")
+  // Hydrated: the groups render only then.
+  await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
   await page.keyboard.press("s")
   await page.keyboard.press("a")
   await expect(page).toHaveURL(/\/$/)

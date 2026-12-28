@@ -4,7 +4,7 @@ import {
   CalendarDaysIcon,
   GripVerticalIcon,
   type LucideIcon,
-  PipetteIcon,
+  PaletteIcon,
 } from "lucide-react"
 
 import { Keys } from "@/components/keys"
@@ -19,7 +19,7 @@ import { SORT_MODES, type SortMode } from "@/lib/sort"
 export const SORT_ICONS: Record<SortMode, LucideIcon> = {
   date: CalendarDaysIcon,
   az: ArrowDownAZIcon,
-  tint: PipetteIcon,
+  tint: PaletteIcon,
   custom: GripVerticalIcon,
 }
 
