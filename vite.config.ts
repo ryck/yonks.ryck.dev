@@ -12,7 +12,7 @@ import {
   EMOJIBASE_FILES,
   EMOJIBASE_URL,
   emojibaseData,
-} from "./vite/emojibase-data"
+} from "./vite/emojibase-data.ts"
 
 /**
  * Names the service worker's cache after the build: `__BUILD__` in sw.js
