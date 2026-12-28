@@ -394,3 +394,116 @@ export function displayLocale(tag: string): string {
   return l.language === "en" ? l.baseName : "en-GB"
 }`,
 }
+
+export const backupFile: Example = {
+  file: "yonks-2026-12-28.json",
+  lang: "json",
+  code: `{
+  "app": "yonks",
+  "version": 1,
+  "exportedAt": "2026-12-28T19:45:12.034Z",
+  "events": [
+    {
+      "id": "6f1c2a9e-8d4b-4c3e-9a51-2b7f0e4d8c13",
+      "emoji": "🎂",
+      "title": "Mum’s birthday",
+      "date": "1956-05-04T00:00:00",
+      "unit": "days",
+      "color": "coral",
+      "repeat": "yearly",
+      "createdAt": "2026-12-27T10:02:41.518Z"
+    },
+    {
+      "id": "b3e8d0f7-1c6a-4f29-8e45-7d9a2c5b1e60",
+      "emoji": "🚀",
+      "title": "Launch",
+      "date": "2027-03-15T14:30:00",
+      "unit": "combined",
+      "color": "#2e8b57",
+      "notes": "Ship it.",
+      "createdAt": "2026-12-28T09:15:00.000Z"
+    }
+  ]
+}`,
+}
+
+export const backupImport: Example = {
+  file: "src/lib/backup.ts",
+  lang: "ts",
+  code: `export function fromBackup(text: string): YonkEvent[] | null {
+  let data: unknown
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return null
+  }
+  // The labelled file Export writes, or a bare array of events.
+  const list = Array.isArray(data)
+    ? data
+    : typeof data === "object" &&
+        data !== null &&
+        (data as Partial<Backup>).app === "yonks" &&
+        Array.isArray((data as Partial<Backup>).events)
+      ? ((data as Backup).events as unknown[])
+      : null
+  if (!list) return null
+  // Each event checked as storage is; dates with a zone made wall-clock.
+  const events = list.filter(isYonkEvent).map(withLocalDate)
+  return events.length === 0 && list.length > 0 ? null : events
+}`,
+}
+
+export const colourSort: Example = {
+  file: "src/lib/sort.ts",
+  lang: "ts",
+  code: `if (mode === "colour") {
+  // Stable, so the events of one colour stay in date order.
+  const place = new Map(byDate.map((e) => [e, colourPlace(e.color)]))
+  return byDate.toSorted((a, b) => place.get(a)! - place.get(b)!)
+}
+
+// Round the wheel from coral to pink, then the greys, light to dark.
+export function colourPlace(color: EventColor): number {
+  const { l, c, h } = isCustomColor(color)
+    ? hexToOklch(color)
+    : parseOklch(COLORS[color].from)
+  if (c < GREY) return 1000 + (1 - l)
+  return (h - WHEEL_START + 360) % 360
+}`,
+}
+
+export const sortable: Example = {
+  file: "src/routes/index.tsx",
+  lang: "tsx",
+  code: `<Sortable
+  value={events}
+  getItemValue={(e) => e.id}
+  getItemLabel={(e) => e.title}
+  orientation="mixed"
+  // Free to move: "mixed" keeps a card within its parent, which here is
+  // its own list item, so it couldn't move at all.
+  modifiers={[]}
+  onValueChange={onReorder}
+  onDragStart={() => setDragging(true)}
+  onDragEnd={settle}
+>
+  <SortableContent render={<ul className="grid gap-4 sm:grid-cols-2" />}>
+    {events.map((event) => (
+      // No glide while dragging: the cards are in their places already.
+      <CardItem key={event.id} layout={!dragging} …>
+        <SortableItem value={event.id} render={<div />}>
+          <EventCard
+            event={event}
+            handle={
+              <SortableItemHandle aria-label={\`Move \${event.title}\`}>
+                <GripVerticalIcon />
+              </SortableItemHandle>
+            }
+          />
+        </SortableItem>
+      </CardItem>
+    ))}
+  </SortableContent>
+  <SortableOverlay>{({ value }) => <EventCard … />}</SortableOverlay>
+</Sortable>`,
+}

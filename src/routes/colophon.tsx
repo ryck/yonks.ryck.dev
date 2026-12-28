@@ -40,6 +40,7 @@ const toc: TableOfContentsItem[] = [
   { id: "stack", title: "The stack", depth: 2 },
   { id: "storage", title: "Kept in the browser", depth: 2 },
   { id: "hydration", title: "Static HTML, private data", depth: 3 },
+  { id: "backups", title: "Export and import", depth: 3 },
   { id: "dates", title: "Dealing with dates", depth: 2 },
   { id: "wall-clock", title: "Wall-clock time", depth: 3 },
   { id: "leap-days", title: "Every year, and 29 February", depth: 3 },
@@ -52,6 +53,9 @@ const toc: TableOfContentsItem[] = [
   { id: "colour", title: "Any colour, readable", depth: 3 },
   { id: "microformats", title: "Microformats", depth: 3 },
   { id: "phones", title: "On a phone", depth: 3 },
+  { id: "sorting", title: "Sorting", depth: 2 },
+  { id: "orders", title: "Four orders", depth: 3 },
+  { id: "dragging", title: "Dragging, by any means", depth: 3 },
   { id: "keyboard", title: "Keyboard first", depth: 2 },
   { id: "performance", title: "Performance", depth: 2 },
   { id: "testing", title: "Testing", depth: 2 },
@@ -168,6 +172,36 @@ function Colophon() {
               </P>
               <Code example={code.hasEvents} />
               <Code example={code.hasEventsCss} />
+            </Sub>
+            <Sub id="backups" title="Export and import">
+              <P>
+                With nothing on a server, moving to another browser or keeping a
+                copy is up to you: Export saves every event to a file named for
+                the day, <C>yonks-2026-12-28.json</C>, and Import reads one
+                back. The file never leaves the browser either way: Export
+                builds it in memory and downloads it, Import reads it with{" "}
+                <C>file.text()</C>.
+              </P>
+              <P>
+                It’s plain JSON, readable and easy to edit by hand: a small
+                label, so Import can tell its own files, and the events as
+                they’re stored. Dates are wall-clock time, with no timezone, so
+                a birthday stays on its day when the file is opened on the other
+                side of the world. <C>repeat</C>, <C>notes</C> and{" "}
+                <C>suggestion</C> appear only when set, and a colour is a
+                preset’s name or a hex code.
+              </P>
+              <Code example={code.backupFile} />
+              <P>
+                Import is forgiving about the shape and strict about each event.
+                It takes the labelled file or a bare array of events, checks
+                every event the way storage is checked, drops any that don’t
+                pass, and refuses the file only if none do. Dates written with a
+                timezone, by older versions or by hand, become the time they
+                showed in this browser. An event with an id already here
+                replaces it, so importing the same file twice changes nothing.
+              </P>
+              <Code example={code.backupImport} />
             </Sub>
           </Section>
 
@@ -350,6 +384,58 @@ function Colophon() {
               >
                 The same events on a phone.
               </Shot>
+            </Sub>
+          </Section>
+
+          <Section id="sorting" title="Sorting">
+            <P>
+              Tabs above the list choose its order, and the list is their panel,
+              so a screen reader hears it as one. The choice is kept in{" "}
+              <C>localStorage</C> beside the events; on a phone the tabs are
+              icons, with their names kept for screen readers.
+            </P>
+            <Sub id="orders" title="Four orders">
+              <P>
+                By date, the default, puts what’s coming first, soonest at the
+                top, then what’s been, most recent first; a yearly event goes by
+                its next time round. A–Z uses an <C>Intl.Collator</C>, so case
+                doesn’t matter and “Event 9” comes before “Event 10”. Custom is
+                the order the events are kept in, which a drag sets, and a new
+                event goes to its top.
+              </P>
+              <P>
+                Colour goes round the colour wheel, from coral to pink, with the
+                greys last. A preset has its hue written down; a colour picked
+                by hand is a hex code, so it’s turned into OKLCH, the space the
+                presets are written in, to find its place among them. A sea
+                green lands between lime and teal. The sort is stable over the
+                date order, so the events of one colour keep theirs.
+              </P>
+              <Code example={code.colourSort} />
+            </Sub>
+            <Sub id="dragging" title="Dragging, by any means">
+              <P>
+                Each card has a grip under its menu, shown on hover or focus,
+                and always on a touch screen. It’s DiceUI’s Sortable, on
+                dnd-kit: a mouse drags after moving 4 pixels, a finger after
+                holding for a quarter of a second, so a tap still opens the
+                card, and from the keyboard Space picks a card up, the arrows
+                move it and Space puts it down. Every step is announced:
+                “Grabbed Bravo, position 2 of 4.” A copy of the card follows the
+                pointer, and its place shows faded where it will land.
+              </P>
+              <P>
+                Dropping a card from the date or A–Z order makes the order you
+                see the custom one, and switches to it, with an Undo in a toast
+                to go back. Searching hides the grips: moving a card among the
+                matches would leave its place among the rest unclear.
+              </P>
+              <Code example={code.sortable} />
+              <P>
+                The tests drag by grip with the mouse, and move cards from the
+                keyboard waiting, at each key, for what a screen reader hears,
+                rather than for a fixed time.
+              </P>
             </Sub>
           </Section>
 
