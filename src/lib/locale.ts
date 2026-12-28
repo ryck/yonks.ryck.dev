@@ -81,11 +81,18 @@ export function conventions(tag: string): Conventions {
   }
 }
 
+/**
+ * The locale the browser formats dates in, from its regional settings: not
+ * `navigator.languages`, the languages it asks sites for, which can differ.
+ * Chrome can ask for American English while set to British formats.
+ */
+export function formattingLocale(): string {
+  return new Intl.DateTimeFormat().resolvedOptions().locale
+}
+
 let cached: Conventions | undefined
 function browserConventions(): Conventions {
-  cached ??= conventions(
-    navigator.languages?.[0] ?? navigator.language ?? "en-GB"
-  )
+  cached ??= conventions(formattingLocale())
   return cached
 }
 

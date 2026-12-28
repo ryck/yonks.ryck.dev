@@ -363,7 +363,13 @@ await expect(count).toHaveAccessibleName(/^119 minutes/)`,
 export const conventions: Example = {
   file: "src/lib/locale.ts",
   lang: "ts",
-  code: `export function weekStartsOn(tag: string): WeekDay {
+  code: `// The browser's regional settings: not navigator.languages, the languages
+// it asks sites for. Chrome can ask for en-US while formatting as en-GB.
+export function formattingLocale(): string {
+  return new Intl.DateTimeFormat().resolvedOptions().locale
+}
+
+export function weekStartsOn(tag: string): WeekDay {
   const l = locale(tag) as LocaleWithWeek
   const info = l.getWeekInfo?.() ?? l.weekInfo
   // Intl counts 1 for Monday to 7 for Sunday.

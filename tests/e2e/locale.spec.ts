@@ -75,6 +75,30 @@ test.describe("in British English", () => {
   })
 })
 
+// Chrome can ask sites for American English while it formats dates the
+// British way: the formats win.
+test.describe("British formats, asking for American English", () => {
+  test.use({ locale: "en-GB" })
+
+  test("a 24-hour clock and Monday first", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "languages", {
+        get: () => ["en-US", "en", "es"],
+      })
+      Object.defineProperty(navigator, "language", { get: () => "en-US" })
+    })
+    await seed(page)
+    const card = page.getByRole("main").getByRole("listitem")
+    await expect(card).toContainText(/14:30/)
+    const dialog = await openNew(page)
+    await expect(dialog.getByRole("button", { name: /Time/ })).toContainText(
+      "00:00"
+    )
+    await dialog.getByRole("button", { name: "Date" }).click()
+    await expect(firstDay(page)).toHaveAccessibleName(/^Monday,/)
+  })
+})
+
 test.describe("in German", () => {
   test.use({ locale: "de-DE" })
 

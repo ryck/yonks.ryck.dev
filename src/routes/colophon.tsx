@@ -259,11 +259,16 @@ function Colophon() {
                 Mar”.
               </P>
               <P>
-                <C>Intl.Locale</C> knows each region’s first day, except in
-                Firefox, which gets a short table instead. The prerendered page
-                can’t know any of this, so it assumes British conventions until
-                hydration, through <C>useSyncExternalStore</C>, and the two
-                renders match.
+                The locale is the one the browser formats dates in,{" "}
+                <C>Intl.DateTimeFormat().resolvedOptions().locale</C>, not the
+                first of <C>navigator.languages</C>: those are the languages it
+                asks sites for, and can differ. Chrome set to ask for American
+                English can still format dates the British way, and it’s the
+                formats that matter here. <C>Intl.Locale</C> knows each region’s
+                first day, except in Firefox, which gets a short table instead.
+                The prerendered page can’t know any of this, so it assumes
+                British conventions until hydration, through{" "}
+                <C>useSyncExternalStore</C>, and the two renders match.
               </P>
               <Code example={code.conventions} />
             </Sub>
