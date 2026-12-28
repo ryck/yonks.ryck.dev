@@ -122,7 +122,9 @@ function Colophon() {
                 for keyboard shortcuts, and cmdk for the command palette.
               </Item>
               <Item name="Motion">
-                for the counts that slide up as they change.
+                for cards that spring in and out of the list, fading in a few at
+                a time on load, and the glow that follows the pointer across a
+                card.
               </Item>
               <Item name="Vitest, Playwright and Storybook">
                 for unit, browser and component tests, with axe checking
@@ -221,9 +223,9 @@ function Colophon() {
             </Sub>
             <Sub id="milestones" title="Milestones">
               <P>
-                Tap a count to see it in every other unit, and the next round
-                numbers it reaches: no more than three, soonest first, each with
-                its date.
+                Hover over a count (or tap it, on a phone) to see it in every
+                other unit, and the next round numbers it reaches: no more than
+                three, soonest first, each with its date.
               </P>
               <Code example={code.milestones} />
               <Shot

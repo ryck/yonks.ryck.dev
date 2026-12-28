@@ -31,7 +31,7 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 - Any colour of your own, besides the nine built in, made readable under white text.
 - Suggestions to start from, on the first visit and on their own page, each added in one tap.
 - Events that repeat every year count to their next time round, show which time it is (“· 70th”), and say “Today” on the day.
-- Tap a count to see it in every other unit, with the next three milestones it reaches and when.
+- Hover over a count, or tap it on a phone, to see it in every other unit, with the next three milestones it reaches and when.
 - Undo after deleting an event.
 - Search, once there are more than eight events: by title or notes, with `/` to jump to it.
 - A command palette on `⌘K` (`Ctrl+K` elsewhere), and the shortcuts listed on `?`.
