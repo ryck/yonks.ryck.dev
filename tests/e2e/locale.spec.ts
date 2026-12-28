@@ -116,6 +116,8 @@ test.describe("in German", () => {
     await seed(page)
     const card = page.getByRole("main").getByRole("listitem")
     await expect(card).toContainText(/Sat,? 15 Mar 2031, 14:30/)
+    // Counts grouped the German way: more than 1.000 days to go.
+    await expect(card).toContainText(/\d\.\d{3} days/)
     const dialog = await openNew(page)
     await dialog.getByRole("button", { name: "Date" }).click()
     await expect(firstDay(page)).toHaveAccessibleName(/^Monday,/)

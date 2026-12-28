@@ -101,4 +101,16 @@ describe("milestoneLabel", () => {
     })
     expect(`${figure} ${label}`).toBe(text)
   })
+
+  it("groups the figure the browser's way", () => {
+    const m = { n: 25_000_000, unit: "minutes", at, toGo: false } as const
+    expect(milestoneLabel(m).n).toBe("25,000,000")
+    expect(milestoneLabel(m, new Intl.NumberFormat("de-DE")).n).toBe(
+      "25.000.000"
+    )
+    const half = { n: 1500.5, unit: "years", at, toGo: false } as const
+    expect(milestoneLabel(half, new Intl.NumberFormat("de-DE")).n).toBe(
+      "1.500½"
+    )
+  })
 })

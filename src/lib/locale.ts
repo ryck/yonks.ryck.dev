@@ -15,6 +15,8 @@ export type HourCycle = 12 | 24
 export type Conventions = {
   /** The locale dates are written in: always an English one. */
   display: string
+  /** The browser's own, for numbers: 1,500 or 1.500 or 1 500. */
+  numbers: string
   weekStartsOn: WeekDay
   hourCycle: HourCycle
 }
@@ -22,6 +24,7 @@ export type Conventions = {
 /** What the prerendered page assumes, until the browser's are known. */
 export const DEFAULT_CONVENTIONS: Conventions = {
   display: "en-GB",
+  numbers: "en-GB",
   weekStartsOn: 1,
   hourCycle: 24,
 }
@@ -76,6 +79,7 @@ export function displayLocale(tag: string): string {
 export function conventions(tag: string): Conventions {
   return {
     display: displayLocale(tag),
+    numbers: locale(tag).baseName,
     weekStartsOn: weekStartsOn(tag),
     hourCycle: hourCycle(tag),
   }
@@ -111,9 +115,18 @@ export function useConventions(): Conventions {
 }
 
 /** Formats for the dates and times people read, in the given conventions. */
-export function dateFormats({ display, hourCycle: cycle }: Conventions) {
+export function dateFormats({
+  display,
+  numbers,
+  hourCycle: cycle,
+}: Conventions) {
   const hour12 = cycle === 12
   return {
+    /**
+     * Counts and milestones, grouped the browser's way: "1,500", "1.500",
+     * "1 500". In Latin digits, as the words around them are English.
+     */
+    number: new Intl.NumberFormat(numbers, { numberingSystem: "latn" }),
     /** "Sat 1 Mar 2027" or "Sat, Mar 1, 2027". */
     date: new Intl.DateTimeFormat(display, {
       weekday: "short",
@@ -149,7 +162,7 @@ const formatsCache = new Map<string, DateFormats>()
 /** `dateFormats` for the browser's conventions, made once per set. */
 export function useDateFormats(): DateFormats {
   const c = useConventions()
-  const key = `${c.display}/${c.hourCycle}`
+  const key = `${c.display}/${c.numbers}/${c.hourCycle}`
   let formats = formatsCache.get(key)
   if (!formats) {
     formats = dateFormats(c)

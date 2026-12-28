@@ -12,6 +12,7 @@ describe("conventions", () => {
   it("British English: Monday, 24 hours", () => {
     expect(conventions("en-GB")).toEqual({
       display: "en-GB",
+      numbers: "en-GB",
       weekStartsOn: 1,
       hourCycle: 24,
     })
@@ -20,6 +21,7 @@ describe("conventions", () => {
   it("American English: Sunday, 12 hours", () => {
     expect(conventions("en-US")).toEqual({
       display: "en-US",
+      numbers: "en-US",
       weekStartsOn: 0,
       hourCycle: 12,
     })
@@ -28,6 +30,7 @@ describe("conventions", () => {
   it("French: Monday and 24 hours, written in British English", () => {
     expect(conventions("fr-FR")).toEqual({
       display: "en-GB",
+      numbers: "fr-FR",
       weekStartsOn: 1,
       hourCycle: 24,
     })
@@ -45,6 +48,7 @@ describe("conventions", () => {
   it("a tag it can't read: the defaults", () => {
     expect(conventions("not a locale")).toEqual({
       display: "en-GB",
+      numbers: "en-GB",
       weekStartsOn: 1,
       hourCycle: 24,
     })
@@ -103,5 +107,20 @@ describe("dateFormats", () => {
     const f = dateFormats(conventions("de-DE"))
     expect(f.date.format(at)).toMatch(/^Sat,? 6 Mar 2027$/)
     expect(f.time.format(at)).toBe("14:30")
+  })
+})
+
+const big = (tag: string) => dateFormats(conventions(tag)).number.format(25e6)
+
+describe("numbers", () => {
+  it("are grouped the browser's way", () => {
+    expect(big("en-GB")).toBe("25,000,000")
+    expect(big("de-DE")).toBe("25.000.000")
+    expect(big("fr-FR")).toMatch(/^25\s000\s000$/)
+    expect(big("en-IN")).toBe("2,50,00,000")
+  })
+
+  it("in Latin digits, among English words", () => {
+    expect(big("ar-EG")).toMatch(/^25.000.000$/)
   })
 })

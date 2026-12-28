@@ -148,7 +148,7 @@ export function EventCard({
   const when = occurrence(event, now)
   const date = when.date
   const valid = !Number.isNaN(date.getTime())
-  const c = valid ? count(date, now, event.unit) : null
+  const c = valid ? count(date, now, event.unit, formats.number) : null
   const title = event.title || "Untitled"
   // "Mum's birthday · 70th"; not for a suggestion's yearly holiday.
   const nth =
@@ -158,7 +158,7 @@ export function EventCard({
   // A yearly event that started in the past: how long since the first time.
   const sinceFirst =
     event.repeat === "yearly" && valid && first < now
-      ? count(first, now, "combined").parts
+      ? count(first, now, "combined", formats.number).parts
       : null
 
   // Saved events (those with a menu) explain their count in other units.
@@ -167,7 +167,10 @@ export function EventCard({
   const others =
     saved && c
       ? UNITS.filter((u) => u !== event.unit)
-          .map((u) => ({ unit: u, parts: count(date, now, u).parts }))
+          .map((u) => ({
+            unit: u,
+            parts: count(date, now, u, formats.number).parts,
+          }))
           .filter(({ parts }) => parts.some((p) => p.n !== "0"))
       : []
   // The next round numbers, from the first date for a yearly event.
@@ -289,10 +292,10 @@ export function EventCard({
                       >
                         <span className="whitespace-nowrap">
                           <span className="font-semibold">
-                            {milestoneLabel(m).n}
+                            {milestoneLabel(m, formats.number).n}
                           </span>{" "}
                           <span className="text-muted-foreground">
-                            {milestoneLabel(m).unit}
+                            {milestoneLabel(m, formats.number).unit}
                             {m.toGo && " to go"}
                           </span>
                         </span>

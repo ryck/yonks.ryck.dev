@@ -85,13 +85,17 @@ export function milestones(date: Date, now: Date, limit = 3): Milestone[] {
     .slice(0, limit)
 }
 
-const number = new Intl.NumberFormat("en-GB")
+/** Until the browser's own is known: see `dateFormats` in locale.ts. */
+const BRITISH = new Intl.NumberFormat("en-GB")
 
 /**
  * A milestone as figure and unit: "1,500" "days", "4½" "years", "1" "year",
  * and half a year as "6" "months".
  */
-export function milestoneLabel(m: Milestone): { n: string; unit: string } {
+export function milestoneLabel(
+  m: Milestone,
+  number: Intl.NumberFormat = BRITISH
+): { n: string; unit: string } {
   if (m.unit === "years" && m.n === 0.5) return { n: "6", unit: "months" }
   const whole = Math.floor(m.n)
   const n =

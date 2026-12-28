@@ -39,7 +39,8 @@ function plural(n: number, word: string): string {
   return n === 1 ? word : `${word}s`
 }
 
-const numberFormat = new Intl.NumberFormat("en-GB")
+/** Until the browser's own is known: see `dateFormats` in locale.ts. */
+const BRITISH = new Intl.NumberFormat("en-GB")
 
 /** The parts of a combined count, largest first, zeros dropped. */
 export function combinedParts(a: Date, b: Date): { n: number; unit: string }[] {
@@ -65,7 +66,12 @@ export function combinedParts(a: Date, b: Date): { n: number; unit: string }[] {
 }
 
 /** How long since, or until, `date`, as of `now`, in `unit`. */
-export function count(date: Date, now: Date, unit: Unit): Count {
+export function count(
+  date: Date,
+  now: Date,
+  unit: Unit,
+  numberFormat: Intl.NumberFormat = BRITISH
+): Count {
   const direction: Direction =
     date.getTime() <= now.getTime() ? "since" : "until"
   const [a, b] = direction === "since" ? [date, now] : [now, date]
