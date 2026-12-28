@@ -475,7 +475,7 @@ function Section({
     <section aria-labelledby={id} className="mt-16 first:mt-12">
       <h2
         id={id}
-        className="font-heading text-2xl font-semibold tracking-tight"
+        className="font-heading text-2xl font-semibold tracking-tight text-primary"
       >
         {title}
       </h2>
@@ -495,7 +495,10 @@ function Sub({
 }) {
   return (
     <>
-      <h3 id={id} className="mt-10 font-heading text-lg font-semibold text-primary">
+      <h3
+        id={id}
+        className="mt-10 font-heading text-lg font-semibold text-primary"
+      >
         {title}
       </h3>
       {children}
