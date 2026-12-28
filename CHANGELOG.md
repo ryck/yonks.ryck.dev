@@ -13,6 +13,7 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 ### Changed
 
 - A new event goes to the top of your own order.
+- A yearly event’s time since the first shows a calendar icon in place of the words.
 - Counts and milestones group their digits the way your browser does: 25,000,000, 25.000.000 or 25 000 000.
 - Dates and times follow your browser’s language and region: the calendar starts the week on the right day (Monday in the UK, Sunday in the US), and times use a 12 or 24-hour clock to match.
 - The emoji picker’s list comes from yonks itself rather than a public CDN: nothing is asked of anyone else, and the picker works offline.

@@ -1,5 +1,6 @@
 import {
   ArrowLeftIcon,
+  Calendar1Icon,
   ArrowRightIcon,
   CalendarIcon,
   CalendarPlusIcon,
@@ -257,10 +258,15 @@ export function EventCard({
                 </span>
               </PopoverHeader>
               {sinceFirst && (
-                <p className="text-xs">
-                  <span className="text-muted-foreground">
-                    Since the first:{" "}
+                <p className="flex items-center gap-1.5 text-xs">
+                  {/* The icon for the eye; the words for screen readers. */}
+                  <span
+                    title="Since the first"
+                    className="text-muted-foreground"
+                  >
+                    <Calendar1Icon aria-hidden className="size-3.5" />
                   </span>
+                  <span className="sr-only">Since the first: </span>
                   {sinceFirst.map((p) => `${p.n} ${p.unit}`).join(" ")}
                 </p>
               )}
