@@ -13,6 +13,27 @@ const phone: Decorator = (Story) => (
   </div>
 )
 
+/**
+ * A yearly event's "· 70th" follows its title's last word (or starts the next
+ * line), never out at the card's far edge.
+ */
+async function ordinalFollowsTitle(canvasElement: HTMLElement, title: string) {
+  const canvas = within(canvasElement)
+  const ordinal = canvas.getByText(/^· \d+\w\w$/)
+  const name = document.createRange()
+  name.selectNodeContents(canvas.getByText(title))
+  const last = [...name.getClientRects()].at(-1)!
+  const at = ordinal.getBoundingClientRect()
+  await expect(at.right).toBeLessThanOrEqual(
+    canvas.getByRole("article").getBoundingClientRect().right
+  )
+  if (Math.abs(at.top - last.top) < 4) {
+    await expect(at.left - last.right).toBeLessThan(16)
+  } else {
+    await expect(at.left - name.getBoundingClientRect().left).toBeLessThan(4)
+  }
+}
+
 /** A card in the two-column desktop grid. */
 const desktop: Decorator = (Story) => (
   <div className="w-[480px]">
@@ -128,9 +149,10 @@ export const LongCountOnAPhone: Story = {
 }
 
 /**
- * Bug: on a phone, a long title was cut to one line and took a yearly
- * event's ordinal with it ("Mum's seventiet…"). Titles now get two lines, and
- * the ordinal sits outside the cut, on the last line.
+ * Bugs: on a phone, a long title was cut to one line and took a yearly
+ * event's ordinal with it ("Mum's seventiet…"). Then, given its own box, the
+ * ordinal sat at the card's far edge once the title wrapped. It follows the
+ * title's last word now.
  */
 export const LongYearlyTitleOnAPhone: Story = {
   decorators: [phone],
@@ -154,9 +176,75 @@ export const LongYearlyTitleOnAPhone: Story = {
     await expect(ordinal.getBoundingClientRect().right).toBeLessThanOrEqual(
       card.right
     )
+    await ordinalFollowsTitle(
+      canvasElement,
+      "Mum’s seventieth birthday party in Lisbon"
+    )
     // The heading reads as one line of text: "… Lisbon · 70th".
     await expect(
       canvas.getByRole("heading", { name: /Lisbon/ })
     ).toHaveTextContent("Mum’s seventieth birthday party in Lisbon · 70th")
+  },
+}
+
+/**
+ * The screenshot that found it: a title that wraps to a second line put its
+ * "· 71st" at the card's far edge, a gap away from the words.
+ */
+export const YearlyTitleWrapsOnAPhone: Story = {
+  decorators: [phone],
+  args: {
+    event: {
+      id: "grandparents",
+      emoji: "💍",
+      title: "Grandma and Grandad’s wedding",
+      date: "1955-06-18T00:00:00",
+      unit: "days",
+      color: "#db2777",
+      repeat: "yearly",
+    },
+  },
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement)
+    // It does wrap, or this proves nothing.
+    const name = document.createRange()
+    name.selectNodeContents(canvas.getByText(/wedding$/))
+    await expect(
+      new Set([...name.getClientRects()].map((r) => Math.round(r.top))).size
+    ).toBeGreaterThan(1)
+    await ordinalFollowsTitle(canvasElement, "Grandma and Grandad’s wedding")
+  },
+}
+
+/**
+ * The longest title there can be (80 characters) on a phone: cut after three
+ * lines, inside the card. The ordinal may go with the cut there, but the
+ * heading still says it, for screen readers.
+ */
+export const LongestYearlyTitleOnAPhone: Story = {
+  decorators: [phone],
+  args: {
+    event: {
+      id: "longest",
+      emoji: "🎉",
+      title:
+        "The annual family reunion picnic at the lake house with all the cousins and dogs",
+      date: "1990-08-12T00:00:00",
+      unit: "days",
+      color: "#0891b2",
+      repeat: "yearly",
+    },
+  },
+  async play({ canvasElement }) {
+    const canvas = within(canvasElement)
+    const heading = canvas.getByRole("heading", { name: /reunion/ })
+    await expect(heading).toHaveTextContent(/dogs · \d+\w\w$/)
+    // Three lines at most, and inside the card.
+    const lineHeight = Number.parseFloat(getComputedStyle(heading).lineHeight)
+    const box = heading.getBoundingClientRect()
+    await expect(box.height).toBeLessThanOrEqual(lineHeight * 3 + 1)
+    await expect(box.right).toBeLessThanOrEqual(
+      canvas.getByRole("article").getBoundingClientRect().right
+    )
   },
 }

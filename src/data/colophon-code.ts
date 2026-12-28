@@ -185,11 +185,16 @@ export const containerCount: Example = {
 const COUNT_CLASS =
   "flex flex-wrap items-baseline text-2xl font-semibold tabular-nums @xs:text-3xl"
 
-// The ordinal sits outside the two-line clamp, on the title's last line.
-<h2 className="flex items-baseline-last gap-x-1.5">
-  <span className="p-name line-clamp-2">{title}</span>
-  {nth && " "}
-  {nth && <span className="shrink-0">· {nth}</span>}
+// One run of text, so the ordinal follows the title's last word. Three
+// lines before it's cut: room for two of title and the ordinal.
+<h2 className="line-clamp-3 break-words">
+  <span className="p-name">{title}</span>
+  {nth && (
+    <>
+      {" "}
+      <span className="whitespace-nowrap">· {nth}</span>
+    </>
+  )}
 </h2>`,
 }
 

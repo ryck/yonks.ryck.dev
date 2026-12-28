@@ -4,6 +4,10 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ## 2026-12-29
 
+### Fixed
+
+- On a phone, a yearly event whose title wraps shows its “· 71st” right after the title, not out at the card’s edge.
+
 ### Changed
 
 - A new event starts on today’s date, and nothing is required: one with no title is Untitled.

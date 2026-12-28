@@ -371,8 +371,10 @@ function Colophon() {
             <Sub id="phones" title="On a phone">
               <P>
                 Long counts were the problem: 30,209,937 minutes ran under the
-                card’s menu. Counts now size by the card, not the screen, and a
-                long title gets two lines without losing its ordinal.
+                card’s menu. Counts now size by the card, not the screen. A
+                yearly title that wraps keeps its ordinal right after its last
+                word: in a box of its own, the ordinal had drifted to the card’s
+                far edge.
               </P>
               <Code example={code.containerCount} />
               <Shot

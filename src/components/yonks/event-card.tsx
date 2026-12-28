@@ -328,19 +328,17 @@ export function EventCard({
             <DirectionBadge direction={when.today ? "today" : c.direction} />
           )}
         </span>
-        {/* Two lines of title before it's cut; the ordinal stays outside the
-            cut, so a long yearly title keeps its "· 70th". */}
-        <Heading className="flex min-w-0 items-baseline-last gap-x-1.5 text-lg leading-snug font-medium text-white/85">
-          <span className="p-name line-clamp-2 min-w-0 break-words">
-            {title}
-          </span>
-          {/* A real space, for screen readers and copying: flex drops it
-              from the layout, where the gap spaces them. */}
-          {nth && " "}
+        {/* In one run of text, so a yearly event's "· 71st" follows the last
+            word of a wrapped title (as its own flex item, it sat at the far
+            edge). Three lines before it's cut: room for two of title and the
+            ordinal. */}
+        <Heading className="line-clamp-3 min-w-0 text-lg leading-snug font-medium break-words text-white/85">
+          <span className="p-name">{title}</span>
           {nth && (
-            <span className="shrink-0 whitespace-nowrap text-white/65">
-              · {nth}
-            </span>
+            <>
+              {" "}
+              <span className="whitespace-nowrap text-white/65">· {nth}</span>
+            </>
           )}
         </Heading>
         {/* For microformats (h-event) and screen readers: the date, and the
