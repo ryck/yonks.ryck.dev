@@ -8,8 +8,14 @@ globalThis.localStorage = {
   setItem: (k: string, v: string) => void memory.set(k, v),
 } as Storage
 
-const { getEvents, importEvents, removeEvent, restoreEvent } =
-  await import("./store")
+const {
+  addEvent,
+  getEvents,
+  importEvents,
+  removeEvent,
+  reorderEvents,
+  restoreEvent,
+} = await import("./store")
 
 /** Empties storage and the store's own copy of it. */
 function reset() {
@@ -60,5 +66,45 @@ describe("removeEvent and restoreEvent", () => {
 
   it("return nothing for an unknown id", () => {
     expect(removeEvent("nope")).toBeNull()
+  })
+})
+
+const ids = () => getEvents().map((e) => e.id)
+
+describe("reorderEvents", () => {
+  beforeEach(reset)
+
+  it("puts the events in the given order", () => {
+    importEvents([event("a"), event("b"), event("c")])
+    reorderEvents(["c", "a", "b"])
+    expect(ids()).toEqual(["c", "a", "b"])
+  })
+
+  it("keeps the ones it leaves out, after the rest", () => {
+    importEvents([event("a"), event("b"), event("c"), event("d")])
+    reorderEvents(["c", "a"])
+    expect(ids()).toEqual(["c", "a", "b", "d"])
+  })
+
+  it("ignores ids it doesn't know", () => {
+    importEvents([event("a"), event("b")])
+    reorderEvents(["x", "b", "a"])
+    expect(ids()).toEqual(["b", "a"])
+  })
+})
+
+describe("addEvent", () => {
+  beforeEach(reset)
+
+  it("puts a new event first", () => {
+    importEvents([event("a"), event("b")])
+    const added = addEvent({
+      emoji: "🎉",
+      title: "New",
+      date: "2027-01-01T00:00:00",
+      unit: "days",
+      color: "sky",
+    })
+    expect(ids()).toEqual([added.id, "a", "b"])
   })
 })

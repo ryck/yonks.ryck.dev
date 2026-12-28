@@ -16,7 +16,7 @@ import {
 
 import { startOfDay } from "date-fns"
 import { AnimatePresence, motion } from "motion/react"
-import { Fragment } from "react"
+import { Fragment, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -126,6 +126,7 @@ export function EventCard({
   onDelete,
   onAdd,
   heading: Heading = "h2",
+  handle,
   className,
 }: {
   /** A stored event has an id: Add to calendar needs one. */
@@ -136,6 +137,8 @@ export function EventCard({
   onAdd?: () => void
   /** The title's level: h2 in a page's list, h3 under a group's heading. */
   heading?: "h2" | "h3"
+  /** A grip to drag the card by, under its menu. */
+  handle?: ReactNode
   className?: string
 }) {
   // The first date, and the one counted to: for a yearly event, the next
@@ -373,64 +376,72 @@ export function EventCard({
   }
 
   return (
-    <article className={surface} style={style} {...glow.handlers}>
+    <article
+      className={cn(surface, "group/card")}
+      style={style}
+      {...glow.handlers}
+    >
       {glow.layer}
       {body}
-      {(onEdit || onDelete) && (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Options for ${title}`}
-            className="relative shrink-0 self-start rounded-md p-1.5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
-          >
-            <EllipsisIcon className="size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-auto max-w-72">
-            {onEdit && (
-              <DropdownMenuItem onClick={onEdit}>
-                <PencilIcon />
-                Edit
-              </DropdownMenuItem>
-            )}
-            {event.id && (c?.direction === "until" || event.repeat) && (
-              <DropdownMenuItem onClick={() => addToCalendar(event)}>
-                <CalendarPlusIcon />
-                Add to calendar
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuItem onClick={() => copyShareLink(event)}>
-              <LinkIcon />
-              Copy share link
-            </DropdownMenuItem>
-            {onDelete && (
-              <DropdownMenuItem variant="destructive" onClick={onDelete}>
-                <Trash2Icon />
-                Delete
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            {event.notes && (
-              <DropdownMenuItem disabled className="items-start">
-                <StickyNoteIcon className="mt-0.5" />
-                <span className="line-clamp-4 whitespace-pre-line">
-                  {event.notes}
-                </span>
-              </DropdownMenuItem>
-            )}
-            {valid &&
-              (event.repeat === "yearly" ? (
-                <DropdownMenuItem disabled>
-                  <RepeatIcon />
-                  Yearly · {formats.short.format(first)}
+      {/* The menu in the corner; the grip, if any, at the foot below it. */}
+      <div className="relative flex shrink-0 flex-col items-center justify-between self-stretch">
+        {(onEdit || onDelete) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={`Options for ${title}`}
+              className="rounded-md p-1.5 text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+            >
+              <EllipsisIcon className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto max-w-72">
+              {onEdit && (
+                <DropdownMenuItem onClick={onEdit}>
+                  <PencilIcon />
+                  Edit
                 </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem disabled>
-                  <CalendarIcon />
-                  {formatDate(date, formats)}
+              )}
+              {event.id && (c?.direction === "until" || event.repeat) && (
+                <DropdownMenuItem onClick={() => addToCalendar(event)}>
+                  <CalendarPlusIcon />
+                  Add to calendar
                 </DropdownMenuItem>
-              ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
+              )}
+              <DropdownMenuItem onClick={() => copyShareLink(event)}>
+                <LinkIcon />
+                Copy share link
+              </DropdownMenuItem>
+              {onDelete && (
+                <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                  <Trash2Icon />
+                  Delete
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              {event.notes && (
+                <DropdownMenuItem disabled className="items-start">
+                  <StickyNoteIcon className="mt-0.5" />
+                  <span className="line-clamp-4 whitespace-pre-line">
+                    {event.notes}
+                  </span>
+                </DropdownMenuItem>
+              )}
+              {valid &&
+                (event.repeat === "yearly" ? (
+                  <DropdownMenuItem disabled>
+                    <RepeatIcon />
+                    Yearly · {formats.short.format(first)}
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem disabled>
+                    <CalendarIcon />
+                    {formatDate(date, formats)}
+                  </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {handle}
+      </div>
     </article>
   )
 }

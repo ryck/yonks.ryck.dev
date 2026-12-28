@@ -1,5 +1,6 @@
 import { useAppHotkeys, useHotkey } from "@tanstack/react-hotkeys"
 import { createFileRoute } from "@tanstack/react-router"
+import { GripVerticalIcon } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import {
   Suspense,
@@ -12,6 +13,14 @@ import {
 } from "react"
 
 import { SiteShell } from "@/components/site-shell"
+import {
+  Sortable,
+  SortableContent,
+  SortableItem,
+  SortableItemHandle,
+  SortableOverlay,
+} from "@/components/ui/sortable"
+import { SortMenu } from "@/components/yonks/sort-menu"
 import {
   EventSearch,
   SEARCH_FROM,
@@ -26,12 +35,21 @@ import { toast } from "sonner"
 import { useEvents } from "@/hooks/use-events"
 import { clearHash, useHash } from "@/hooks/use-hash"
 import { useNow } from "@/hooks/use-now"
-import { type YonkEvent, sortEvents } from "@/lib/events"
+import { useSortMode } from "@/hooks/use-sort-mode"
+import type { YonkEvent } from "@/lib/events"
+import { useConventions } from "@/lib/locale"
+import { type SortMode, arrange, setSortMode } from "@/lib/sort"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
 import { type PageRequest, onRequests } from "@/lib/page-requests"
 import { site } from "@/lib/site"
-import { addEvent, removeEvent, restoreEvent, updateEvent } from "@/lib/store"
+import {
+  addEvent,
+  removeEvent,
+  reorderEvents,
+  restoreEvent,
+  updateEvent,
+} from "@/lib/store"
 import { cn } from "cn"
 
 export const Route = createFileRoute("/")({
@@ -73,9 +91,11 @@ function Home() {
   const hash = useHash()
   const shared = useMemo(() => decodeShare(hash), [hash])
 
+  const mode = useSortMode()
+  const { display } = useConventions()
   const sorted = useMemo(
-    () => (events ? sortEvents(events, now) : null),
-    [events, now]
+    () => (events ? arrange(events, mode, now, display) : null),
+    [events, mode, now, display]
   )
 
   const firstVisit = !sorted || sorted.length === 0
@@ -151,6 +171,7 @@ function Home() {
                 inputRef={searchRef}
               />
             )}
+            {sorted.length > 1 && <SortMenu />}
             <NewButtonGroup onNew={openNew} canExport />
           </div>
         )}
@@ -165,7 +186,13 @@ function Home() {
         )}
 
         {shown && shown.length > 0 && (
-          <EventList events={shown} now={now} onEdit={openDialog} />
+          <EventList
+            events={shown}
+            now={now}
+            onEdit={openDialog}
+            sortable={shown === sorted && shown.length > 1}
+            onReorder={(next) => reorder(next, mode)}
+          />
         )}
         {shown?.length === 0 && sorted && sorted.length > 0 && (
           <p className="mt-10 text-center text-muted-foreground">
@@ -204,6 +231,20 @@ function Home() {
   )
 }
 
+/**
+ * Keeps the order a drag left, as the custom order. From another order, that
+ * switches to custom, with a moment to go back.
+ */
+function reorder(events: YonkEvent[], from: SortMode) {
+  reorderEvents(events.map((e) => e.id))
+  if (from === "custom") return
+  setSortMode("custom")
+  toast("Sorted by hand", {
+    description: "Your own order, kept as Custom.",
+    action: { label: "Undo", onClick: () => setSortMode(from) },
+  })
+}
+
 /** Deletes at once, with a few seconds to change your mind. */
 function deleteEvent(event: YonkEvent) {
   const removed = removeEvent(event.id)
@@ -216,34 +257,94 @@ function deleteEvent(event: YonkEvent) {
 
 /**
  * The events, mounted once storage has been read, so the cards there then are
- * the ones that fade in as they come into view.
+ * the ones that fade in as they come into view. Each can be dragged by its
+ * grip, unless `sortable` is off (while searching).
  */
 function EventList({
   events,
   now,
   onEdit,
+  sortable,
+  onReorder,
 }: {
   events: YonkEvent[]
   now: Date
   onEdit: (event: YonkEvent) => void
+  sortable: boolean
+  onReorder: (events: YonkEvent[]) => void
 }) {
   const reveal = useCardReveal(events.map((e) => e.id))
+  // While a drag is on, and for the frame that drops it, the cards don't
+  // glide: they're in their new places already.
+  const [dragging, setDragging] = useState(false)
+  const settle = () => requestAnimationFrame(() => setDragging(false))
   return (
-    <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-      {/* Cards fade in, and glide to their places as others come and go. */}
-      <AnimatePresence mode="popLayout">
-        {events.map((event) => (
-          <CardItem key={event.id} id={event.id} reveal={reveal}>
-            <EventCard
-              event={event}
-              now={now}
-              className="h-[100%]"
-              onEdit={() => onEdit(event)}
-              onDelete={() => deleteEvent(event)}
-            />
-          </CardItem>
-        ))}
-      </AnimatePresence>
-    </ul>
+    <Sortable
+      value={events}
+      getItemValue={(e) => e.id}
+      getItemLabel={(e) => e.title}
+      orientation="mixed"
+      // Free to move: "mixed" keeps a card within its parent, which here is
+      // its own list item, so it couldn't move at all.
+      modifiers={[]}
+      onValueChange={onReorder}
+      onDragStart={() => setDragging(true)}
+      onDragEnd={settle}
+      onDragCancel={settle}
+    >
+      <SortableContent
+        render={<ul className="mt-6 grid gap-4 sm:grid-cols-2" />}
+      >
+        {/* Cards fade in, and glide to their places as others come and go. */}
+        <AnimatePresence mode="popLayout">
+          {events.map((event) => (
+            <CardItem
+              key={event.id}
+              id={event.id}
+              reveal={reveal}
+              layout={!dragging}
+            >
+              <SortableItem
+                value={event.id}
+                render={<div className="h-[100%]" />}
+              >
+                <EventCard
+                  event={event}
+                  now={now}
+                  className="h-[100%]"
+                  onEdit={() => onEdit(event)}
+                  onDelete={() => deleteEvent(event)}
+                  handle={
+                    sortable && (
+                      <SortableItemHandle
+                        aria-label={`Move ${event.title}`}
+                        className="rounded-md p-1.5 text-white/80 opacity-0 transition group-hover/card:opacity-100 hover:bg-white/15 hover:text-white focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none pointer-coarse:opacity-100"
+                      >
+                        <GripVerticalIcon className="size-4" />
+                      </SortableItemHandle>
+                    )
+                  }
+                />
+              </SortableItem>
+            </CardItem>
+          ))}
+        </AnimatePresence>
+      </SortableContent>
+      {/* The card in hand, following the pointer, above the list. */}
+      <SortableOverlay>
+        {({ value }) => {
+          const event = events.find((e) => e.id === value)
+          return (
+            event && (
+              <EventCard
+                event={event}
+                now={now}
+                className="h-[100%] shadow-xl"
+              />
+            )
+          )
+        }}
+      </SortableOverlay>
+    </Sortable>
   )
 }

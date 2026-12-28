@@ -1,0 +1,112 @@
+import type { Page } from "@playwright/test"
+
+import { expect, test } from "./fixtures"
+
+// By date: Alpha, Bravo, Delta to come, then Charlie, past.
+const EVENTS = [
+  ["Alpha", "2031-01-10", "amber"],
+  ["Bravo", "2031-06-01", "sky"],
+  ["Charlie", "2020-03-01", "coral"],
+  ["Delta", "2032-02-02", "teal"],
+]
+
+async function seed(page: Page) {
+  await page.goto("/")
+  await page.evaluate((list) => {
+    localStorage.setItem(
+      "yonks:events",
+      JSON.stringify(
+        list.map(([title, date, color], i) => ({
+          id: `e${i}`,
+          emoji: "⭐",
+          title,
+          date: `${date}T00:00:00`,
+          unit: "days",
+          color,
+          createdAt: "2026-01-01T00:00:00.000Z",
+        }))
+      )
+    )
+  }, EVENTS)
+  await page.reload()
+}
+
+const titles = (page: Page) =>
+  page.getByRole("main").getByRole("listitem").getByRole("heading")
+
+/**
+ * Picks Bravo up by keyboard, moves it one place back and drops it, waiting
+ * at each step for what a screen reader hears.
+ */
+async function moveBravoFirst(page: Page) {
+  const heard = (text: string) =>
+    expect(page.getByRole("status").filter({ hasText: text })).toHaveCount(1)
+  await page.getByRole("button", { name: "Move Bravo" }).focus()
+  await page.keyboard.press("Space")
+  await heard("Grabbed Bravo, position 2 of 4.")
+  // One place back, whichever way the grid runs.
+  const wide = (page.viewportSize()?.width ?? 0) >= 640
+  await page.keyboard.press(wide ? "ArrowLeft" : "ArrowUp")
+  await heard("Bravo, position 1 of 4.")
+  await page.keyboard.press("Space")
+  await heard("Dropped Bravo at position 1 of 4.")
+}
+
+async function sortBy(page: Page, label: string) {
+  await page.getByRole("button", { name: /^Sort:/ }).click()
+  await page.getByRole("menuitemradio", { name: label }).click()
+}
+
+test("sorts by date, by title, and back", async ({ page }) => {
+  await seed(page)
+  await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
+  await sortBy(page, "A–Z")
+  await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Charlie", "Delta"])
+  await page.reload()
+  await expect(page.getByRole("button", { name: "Sort: A–Z" })).toBeVisible()
+  await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Charlie", "Delta"])
+  await sortBy(page, "By date")
+  await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
+})
+
+test("a card dragged by its grip keeps its place, as Custom", async ({
+  page,
+}) => {
+  await seed(page)
+  const grip = page.getByRole("button", { name: "Move Delta" })
+  const target = page.getByRole("article").filter({ hasText: "Alpha" })
+  await target.scrollIntoViewIfNeeded()
+  const from = (await grip.boundingBox())!
+  const to = (await target.boundingBox())!
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 10, from.y + 10, { steps: 5 })
+  await page.mouse.move(to.x + to.width / 3, to.y + to.height / 2, {
+    steps: 20,
+  })
+  await page.mouse.up()
+
+  await expect(titles(page).first()).toHaveText("Delta")
+  await expect(page.getByRole("button", { name: "Sort: Custom" })).toBeVisible()
+  await page.reload()
+  await expect(titles(page)).toHaveText(["Delta", "Alpha", "Bravo", "Charlie"])
+})
+
+test("a card moves by keyboard too", async ({ page }) => {
+  await seed(page)
+  await moveBravoFirst(page)
+  await expect(titles(page)).toHaveText(["Bravo", "Alpha", "Delta", "Charlie"])
+})
+
+test("going back to the old order, from the toast", async ({ page }) => {
+  await seed(page)
+  await moveBravoFirst(page)
+  await page
+    .getByRole("region", { name: /Notifications/ })
+    .getByRole("button", { name: "Undo" })
+    .click()
+  await expect(
+    page.getByRole("button", { name: "Sort: By date" })
+  ).toBeVisible()
+  await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
+})

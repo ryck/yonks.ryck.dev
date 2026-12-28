@@ -53,10 +53,13 @@ export function useCardReveal(ids: readonly string[]): CardReveal {
 export function CardItem({
   id,
   reveal,
+  layout = true,
   children,
 }: {
   id: string
   reveal: CardReveal
+  /** Whether it glides to a new place: not while a drag moves it there. */
+  layout?: boolean
   children: ReactNode
 }) {
   // null until the card is in view; then the delay it fades in after.
@@ -65,7 +68,7 @@ export function CardItem({
   )
   return (
     <motion.li
-      layout
+      layout={layout}
       initial={CARD_MOTION.initial}
       animate={
         delay === null

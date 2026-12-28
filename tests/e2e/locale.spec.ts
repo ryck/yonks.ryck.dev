@@ -1,4 +1,6 @@
-import { type Page, expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+
+import { expect, test } from "./fixtures"
 
 // The calendar's week and the clock follow the browser's language and region;
 // the text stays English.

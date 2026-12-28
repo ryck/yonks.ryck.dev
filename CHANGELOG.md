@@ -6,11 +6,13 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ### Added
 
+- Sort your events by date, A–Z, or in your own order: drag a card by the grip under its menu (on a phone, press and hold the grip), or pick it up from the keyboard with Space and move it with the arrows.
 - Two-letter keyboard shortcuts, vim style, as on ryck.dev: N then E for a new event, V then S for the suggestions, I then E to import, E then E to export, T then T to switch between light and dark.
 - The 404 page’s button says Home, with a home icon.
 
 ### Changed
 
+- A new event goes to the top of your own order.
 - Dates and times follow your browser’s language and region: the calendar starts the week on the right day (Monday in the UK, Sunday in the US), and times use a 12 or 24-hour clock to match.
 - The emoji picker’s list comes from yonks itself rather than a public CDN: nothing is asked of anyone else, and the picker works offline.
 - Counts move on exactly as each minute turns, and the page only updates then, rather than every second.

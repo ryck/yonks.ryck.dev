@@ -462,6 +462,14 @@ function Colophon() {
                 A one-minute interval started on load can be 59 seconds late.
                 Wait for the turn of the minute, then tick.
               </Pitfall>
+              <Pitfall title="A drag kept inside its own box">
+                DiceUI’s Sortable, laid out as a grid, keeps the card in hand
+                within its parent element. Each card’s parent is its own
+                animated list item, exactly its size, so the card couldn’t move
+                at all. The list passes no modifiers, and switches off Motion’s
+                glide for the frame a drop lands in, so the card doesn’t move
+                twice.
+              </Pitfall>
               <Pitfall title="A CDN nobody chose">
                 The emoji picker fetched its data from jsDelivr by default,
                 which no one had decided: it sent every visitor to a third

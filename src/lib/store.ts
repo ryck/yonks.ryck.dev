@@ -69,7 +69,8 @@ export function addEvent(draft: EventDraft): YonkEvent {
     id: newId(),
     createdAt: new Date().toISOString(),
   }
-  write([...getEvents(), event])
+  // First, so it's at the top of a custom order too.
+  write([event, ...getEvents()])
   return event
 }
 
@@ -77,6 +78,19 @@ export function updateEvent(id: string, draft: EventDraft) {
   const events = getEvents()
   const i = events.findIndex((e) => e.id === id)
   if (i !== -1) write(events.with(i, { ...events[i], ...draft }))
+}
+
+/**
+ * Puts the events in the order of `ids`: the custom order, set by dragging.
+ * Events it leaves out keep their places after it, so a reorder of a
+ * filtered list loses nothing.
+ */
+export function reorderEvents(ids: readonly string[]) {
+  const events = getEvents()
+  const byId = new Map(events.map((e) => [e.id, e]))
+  const listed = ids.flatMap((id) => byId.get(id) ?? [])
+  const rest = events.filter((e) => !ids.includes(e.id))
+  write([...listed, ...rest])
 }
 
 export type Removed = { event: YonkEvent; index: number }
