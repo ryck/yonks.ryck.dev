@@ -20,6 +20,7 @@ import * as code from "@/data/colophon-code"
 import type { Example } from "@/data/colophon-code"
 import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 import type { TableOfContentsItem } from "@/hooks/use-table-of-contents"
+import { textLink } from "@/lib/link"
 import { pageTitle, seo } from "@/lib/seo"
 
 const TITLE = pageTitle("Colophon")
@@ -52,6 +53,7 @@ const toc: TableOfContentsItem[] = [
   { id: "performance", title: "Performance", depth: 2 },
   { id: "testing", title: "Testing", depth: 2 },
   { id: "pitfalls", title: "Common pitfalls", depth: 2 },
+  { id: "credits", title: "Credits", depth: 2 },
 ]
 
 function Colophon() {
@@ -400,6 +402,17 @@ function Colophon() {
                 test id where nothing else fits.
               </Pitfall>
             </ul>
+          </Section>
+          <Section id="credits" title="Credits">
+            <P>
+              The idea, and the name, come from{" "}
+              <a href="https://yonks.app" className={textLink}>
+                Yonks
+              </a>
+              , the day counter for iPhone and Android by Stefan Grund. This is
+              an unofficial web version, made because the app was worth having
+              in a browser too. Thank you, Stefan, for the inspiration.
+            </P>
           </Section>
         </PageContentsBody>
       </main>
