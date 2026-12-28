@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 
+import { Eyebrow } from "@/components/eyebrow"
 import {
   PageContentsBar,
   PageContentsBody,
@@ -62,10 +63,8 @@ function Colophon() {
   return (
     <SiteShell>
       <main className="mx-auto w-full max-w-3xl px-6 pt-14 pb-24">
-        <p className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
-          Colophon
-        </p>
-        <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <Eyebrow>Colophon</Eyebrow>
+        <h1 className="mt-4 font-heading text-4xl font-medium tracking-tight text-balance">
           How yonks was made.
         </h1>
         <p className="mt-4 text-pretty text-muted-foreground">

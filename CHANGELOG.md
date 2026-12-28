@@ -1,0 +1,44 @@
+# Changelog
+
+What changed in how yonks works, newest first and grouped by day. Docs, tests and other internal changes are left out.
+
+## 2026-12-28
+
+### Added
+
+- Two-letter keyboard shortcuts, vim style, as on ryck.dev: N then E for a new event, V then S for the suggestions, I then E to import, E then E to export, T then T to switch between light and dark.
+- The 404 page’s button says Home, with a home icon.
+
+### Changed
+
+- Half-year milestones only show within an event’s first year; after that, milestones are whole years.
+- On a phone, a long count is a step smaller, and its unit drops under the number when it still won’t fit. A long title gets two lines, and a yearly event’s ordinal always shows.
+
+### Fixed
+
+- The keyboard shortcuts, the command palette and the shortcuts dialog work on every page, not just the home page.
+- The selected command in the palette is visible in dark mode.
+- Screen readers read a space between a title and its ordinal, and card titles sit at the right heading level.
+
+## 2026-12-27
+
+### Added
+
+- Events counting the days since or until a date, each with an emoji, a title, a time, a unit, a colour and notes, and a live preview as you add one.
+- Any colour of your own, besides the nine built in, made readable under white text.
+- Suggestions to start from, on the first visit and on their own page, each added in one tap.
+- Events that repeat every year count to their next time round, show which time it is (“· 70th”), and say “Today” on the day.
+- Tap a count to see it in every other unit, with the next three milestones it reaches and when.
+- Undo after deleting an event.
+- Search, once there are more than eight events: by title or notes, with `/` to jump to it.
+- A command palette on `⌘K` (`Ctrl+K` elsewhere), and the shortcuts listed on `?`.
+- Export your events to a file and import them again, add an event to a calendar, or share one by link.
+- Install yonks as an app, and use it offline after one visit.
+
+### Changed
+
+- Every date is counted and shown in your browser’s own timezone. Dates in older backups and share links move to the time they showed where they were made.
+
+### Fixed
+
+- A count’s name for screen readers starts with the text on the card.

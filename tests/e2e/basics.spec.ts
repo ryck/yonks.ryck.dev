@@ -68,14 +68,18 @@ test("an event can be edited and deleted", async ({ page }) => {
   ).toHaveCount(1)
 })
 
-test("nothing links to the colophon", async ({ page }) => {
+test("nothing links to the colophon or the changelog", async ({ page }) => {
   for (const path of ["/", "/suggestions"]) {
     // One page, visited in turn.
     // oxlint-disable-next-line no-await-in-loop
     await page.goto(path)
     // oxlint-disable-next-line no-await-in-loop
-    await expect(page.locator('a[href*="colophon"]')).toHaveCount(0)
+    await expect(
+      page.locator('a[href*="colophon"], a[href*="changelog"]')
+    ).toHaveCount(0)
   }
   const sitemap = await page.request.get("/sitemap.xml")
-  expect(await sitemap.text()).not.toContain("colophon")
+  const urls = await sitemap.text()
+  expect(urls).not.toContain("colophon")
+  expect(urls).not.toContain("changelog")
 })

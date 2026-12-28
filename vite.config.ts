@@ -76,8 +76,12 @@ const config = defineConfig({
       prerender: { enabled: true, crawlLinks: true },
       // Listed, as no prerendered page links to them: the home page's link
       // to the suggestions shows only once there are events, which the build
-      // never has, and nothing links to the colophon.
-      pages: [{ path: "/suggestions" }, { path: "/colophon" }],
+      // never has, and nothing links to the colophon or the changelog.
+      pages: [
+        { path: "/suggestions" },
+        { path: "/colophon" },
+        { path: "/changelog" },
+      ],
     }),
     viteReact(),
   ],

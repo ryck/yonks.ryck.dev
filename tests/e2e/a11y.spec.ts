@@ -43,6 +43,14 @@ for (const colorScheme of ["light", "dark"] as const) {
   })
 }
 
+test("the changelog has none", async ({ page }) => {
+  await page.goto("/changelog")
+  await expect(
+    page.getByRole("heading", { name: "What changed, and when" })
+  ).toBeVisible()
+  expect(await serious(page)).toEqual([])
+})
+
 test("the dialog has none", async ({ page }) => {
   await page.goto("/")
   await page.getByRole("button", { name: "New", exact: true }).click()
