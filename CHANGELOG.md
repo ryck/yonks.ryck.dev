@@ -2,6 +2,13 @@
 
 What changed in how yonks works, newest first and grouped by day. Docs, tests and other internal changes are left out.
 
+## 2026-12-29
+
+### Changed
+
+- A new event starts on today’s date, and nothing is required: one with no title is Untitled.
+- In the event dialog, Colour is called Tint, as in the sort tabs, its swatches are centred, Unit sits beside Repeats every year, and Add event is just Add.
+
 ## 2026-12-28
 
 ### Added
@@ -12,8 +19,6 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ### Changed
 
-- A new event starts on today’s date, and nothing is required: one with no title is Untitled.
-- In the event dialog, Colour is called Tint, as in the sort tabs, its swatches are centred, Unit sits beside Repeats every year, and Add event is just Add.
 - A new event goes to the top of your own order.
 - A yearly event’s time since the first reads like the other counts, with “since the first” beside it, as a milestone has its date.
 - Counts and milestones group their digits the way your browser does: 25,000,000, 25.000.000 or 25 000 000.
