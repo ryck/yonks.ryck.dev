@@ -26,21 +26,13 @@ test("a new event, through the dialog", async ({ page }) => {
 
   // The preview counts as you go.
   await expect(dialog).toContainText("weeks")
-  await dialog.getByRole("button", { name: "Add event" }).click()
+  await dialog.getByRole("button", { name: "Add", exact: true }).click()
   await expect(dialog).toHaveCount(0)
 
   const card = page.getByRole("main").getByRole("listitem").first()
   await expect(card).toContainText("Launch day")
   await expect(card).toContainText("weeks")
   await expect(card).toContainText(/until/i)
-})
-
-test("a title is required", async ({ page }) => {
-  await page.goto("/")
-  await page.getByRole("button", { name: "New", exact: true }).click()
-  const dialog = page.getByRole("dialog", { name: "New event" })
-  await dialog.getByRole("button", { name: "Add event" }).click()
-  await expect(dialog).toBeVisible()
 })
 
 // The page re-renders as each minute turns. Those ticks re-rendered the form,
@@ -107,4 +99,30 @@ test("the emoji picker loads its data from the site", async ({
     dialog.getByRole("button", { name: /emoji: Rocket/ })
   ).toContainText("🚀")
   expect(elsewhere).toEqual([])
+})
+
+// Nothing is required: the date starts on today, and no title saves as
+// "Untitled".
+test("an event with nothing filled in is Untitled, today", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
+  await page.getByRole("button", { name: "New", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "New event" })
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date())
+  )
+  await expect(dialog.getByRole("button", { name: "Date" })).toContainText(
+    today
+  )
+  await dialog.getByRole("button", { name: "Add", exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(
+    page.getByRole("main").getByRole("listitem").getByRole("heading", {
+      name: "Untitled",
+    })
+  ).toBeVisible()
 })

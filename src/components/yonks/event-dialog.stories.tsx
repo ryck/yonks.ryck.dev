@@ -28,9 +28,11 @@ export const New: Story = {
     await userEvent.type(dialog.getByLabelText("Title"), "Launch")
     // The live preview shows the title as it's typed.
     await expect(dialog.getAllByText("Launch").length).toBeGreaterThan(0)
-    // No date yet: it's refused, and nothing is saved.
-    await userEvent.click(dialog.getByRole("button", { name: "Add event" }))
-    await expect(args.onSave).not.toHaveBeenCalled()
+    // The date starts on today, so it saves straight away.
+    await userEvent.click(dialog.getByRole("button", { name: "Add" }))
+    await expect(args.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Launch" })
+    )
   },
 }
 

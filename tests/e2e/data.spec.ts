@@ -60,7 +60,7 @@ test("a share link offers its event", async ({ browser, page }) => {
   await expect(dialog.getByRole("textbox", { name: "Title" })).toHaveValue(
     "Moon landing"
   )
-  await dialog.getByRole("button", { name: "Add event" }).click()
+  await dialog.getByRole("button", { name: "Add", exact: true }).click()
   await expect(other.getByRole("main").getByRole("listitem")).toHaveCount(1)
   expect(new URL(other.url()).hash).toBe("")
   await other.close()
@@ -130,7 +130,7 @@ test("a shared birthday stays on its day in another timezone", async ({
   })
   const other = await recipient.newPage()
   await other.goto(`/${new URL(link).hash}`)
-  await other.getByRole("button", { name: "Add event" }).click()
+  await other.getByRole("button", { name: "Add", exact: true }).click()
   await openMenu(other, "Mum’s birthday")
   await expect(
     other.getByRole("menuitem", { name: /Sat, 4 May 2030$/ })

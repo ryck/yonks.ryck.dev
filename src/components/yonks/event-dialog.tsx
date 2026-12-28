@@ -75,7 +75,6 @@ import {
   type Unit,
   toLocalIso,
 } from "@/lib/events"
-import { cn } from "cn"
 
 import { EventCard } from "./event-card"
 
@@ -170,7 +169,8 @@ const EventForm = memo(function EventForm({
 
   const [emoji, setEmoji] = useState(start.emoji)
   const [title, setTitle] = useState(start.title)
-  const [day, setDay] = useState<Date | undefined>(startDate)
+  // A new event starts on today, so there's always a date.
+  const [day, setDay] = useState<Date>(() => startDate ?? startOfDay(now))
   const [dayOpen, setDayOpen] = useState(false)
   const [time, setTime] = useState(
     startDate ? lightFormat(startDate, "HH:mm") : "00:00"
@@ -184,25 +184,21 @@ const EventForm = memo(function EventForm({
   )
   const [yearly, setYearly] = useState(start.repeat === "yearly")
   const [notes, setNotes] = useState(start.notes ?? "")
-  const [submitted, setSubmitted] = useState(false)
 
   const draft: EventDraft = {
     emoji,
-    title: title.trim(),
-    date: day ? toLocalIso(combine(day, time)) : "",
+    // Nothing is required: no title saves as "Untitled", and the date
+    // starts on today.
+    title: title.trim() || "Untitled",
+    date: toLocalIso(combine(day, time)),
     unit,
     color,
     notes: notes.trim() || undefined,
     ...(yearly && { repeat: "yearly" as const }),
     suggestion: initial?.suggestion,
   }
-  const titleMissing = draft.title === ""
-  const dayMissing = !day
-
   function submit(e: React.FormEvent) {
     e.preventDefault()
-    setSubmitted(true)
-    if (titleMissing || dayMissing) return
     onSave(draft)
   }
 
@@ -244,7 +240,6 @@ const EventForm = memo(function EventForm({
             placeholder="My birthday"
             autoComplete="off"
             maxLength={80}
-            aria-invalid={submitted && titleMissing}
           />
         </div>
       </div>
@@ -258,28 +253,26 @@ const EventForm = memo(function EventForm({
               render={
                 <Button
                   variant="outline"
-                  className={cn(
-                    "justify-start font-normal",
-                    !day && "text-muted-foreground"
-                  )}
-                  aria-invalid={submitted && dayMissing}
+                  className="justify-start font-normal"
                 />
               }
             >
               <CalendarIcon />
-              {day ? formats.long.format(day) : "Pick a date"}
+              {formats.long.format(day)}
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
                 mode="single"
                 selected={day}
-                defaultMonth={day ?? now}
+                defaultMonth={day}
+                // A day can't be unpicked: there's always a date.
+                required
                 captionLayout="dropdown"
                 weekStartsOn={locale.weekStartsOn}
                 startMonth={new Date(1900, 0)}
                 endMonth={new Date(now.getFullYear() + 100, 11)}
                 onSelect={(selected) => {
-                  setDay(selected)
+                  if (selected) setDay(selected)
                   setDayOpen(false)
                 }}
               />
@@ -310,62 +303,66 @@ const EventForm = memo(function EventForm({
         </div>
       </div>
 
-      {/* Birthdays and anniversaries count to the next one. */}
-      <div className="-mt-2 flex items-center gap-2">
-        <Switch
-          id={`${ids}-yearly`}
-          checked={yearly}
-          onCheckedChange={setYearly}
-        />
-        <Label htmlFor={`${ids}-yearly`} className="font-normal">
-          Repeats every year
-        </Label>
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor={`${ids}-unit`}>Unit</Label>
-        {/* A combobox: shadcn's Popover with a Command list. */}
-        <Popover open={unitOpen} onOpenChange={setUnitOpen}>
-          <PopoverTrigger
-            id={`${ids}-unit`}
-            render={
-              <Button variant="outline" className="justify-start font-normal" />
-            }
-          >
-            {UNIT_LABELS[unit]}
-            <ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
-          </PopoverTrigger>
-          <PopoverContent align="start" className="w-(--anchor-width) p-0">
-            <Command>
-              <CommandInput placeholder="Search units…" />
-              <CommandList>
-                <CommandEmpty>No unit found.</CommandEmpty>
-                <CommandGroup>
-                  {UNITS.map((u) => (
-                    <CommandItem
-                      key={u}
-                      value={UNIT_LABELS[u]}
-                      data-checked={unit === u}
-                      onSelect={() => {
-                        setUnit(u)
-                        setUnitOpen(false)
-                      }}
-                    >
-                      {UNIT_LABELS[u]}
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
+      {/* The unit, and beside it whether it comes round every year. */}
+      <div className="grid grid-cols-[1fr_auto] items-end gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor={`${ids}-unit`}>Unit</Label>
+          {/* A combobox: shadcn's Popover with a Command list. */}
+          <Popover open={unitOpen} onOpenChange={setUnitOpen}>
+            <PopoverTrigger
+              id={`${ids}-unit`}
+              render={
+                <Button
+                  variant="outline"
+                  className="justify-start font-normal"
+                />
+              }
+            >
+              {UNIT_LABELS[unit]}
+              <ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-(--anchor-width) p-0">
+              <Command>
+                <CommandInput placeholder="Search units…" />
+                <CommandList>
+                  <CommandEmpty>No unit found.</CommandEmpty>
+                  <CommandGroup>
+                    {UNITS.map((u) => (
+                      <CommandItem
+                        key={u}
+                        value={UNIT_LABELS[u]}
+                        data-checked={unit === u}
+                        onSelect={() => {
+                          setUnit(u)
+                          setUnitOpen(false)
+                        }}
+                      >
+                        {UNIT_LABELS[u]}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
+        </div>
+        {/* Birthdays and anniversaries count to the next one. */}
+        <div className="flex h-8 items-center gap-2">
+          <Switch
+            id={`${ids}-yearly`}
+            checked={yearly}
+            onCheckedChange={setYearly}
+          />
+          <Label htmlFor={`${ids}-yearly`} className="font-normal">
+            Repeats every year
+          </Label>
+        </div>
       </div>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm leading-none font-medium">
-          Colour
-        </legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className="mb-2 text-sm leading-none font-medium">Tint</legend>
+        {/* Ten: one row, or two even rows of five on a phone. */}
+        <div className="mx-auto grid w-fit grid-cols-5 gap-2.5 sm:flex">
           {COLOR_KEYS.map((key) => (
             <label
               key={key}
@@ -394,7 +391,7 @@ const EventForm = memo(function EventForm({
               setCustom(value)
               setColor(value)
             }}
-            aria-label="Custom colour"
+            aria-label="Custom tint"
           >
             <ColorPickerTrigger
               variant="ghost"
@@ -435,21 +432,11 @@ const EventForm = memo(function EventForm({
         />
       </div>
 
-      {submitted && (titleMissing || dayMissing) && (
-        <p role="alert" className="text-sm text-destructive">
-          {titleMissing && dayMissing
-            ? "Give it a title and a date."
-            : titleMissing
-              ? "Give it a title."
-              : "Pick a date."}
-        </p>
-      )}
-
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit">{initial ? "Save" : "Add event"}</Button>
+        <Button type="submit">{initial ? "Save" : "Add"}</Button>
       </DialogFooter>
     </form>
   )
