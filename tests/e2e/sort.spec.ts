@@ -2,7 +2,8 @@ import type { Page } from "@playwright/test"
 
 import { expect, test } from "./fixtures"
 
-// By date: Alpha, Bravo, Delta to come, then Charlie, past.
+// By date: Alpha, Bravo, Delta to come, then Charlie, past. By tint: coral,
+// amber, teal, sky.
 const EVENTS = [
   ["Alpha", "2031-01-10", "amber"],
   ["Bravo", "2031-06-01", "sky"],
@@ -71,13 +72,13 @@ test("sorts by date, by title, and back", async ({ page }) => {
   await page.reload()
   await expect(selected(page, "A–Z")).toBeVisible()
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Charlie", "Delta"])
-  await sortBy(page, "By date")
+  await sortBy(page, "Date")
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
 })
 
-test("sorts by colour, round the wheel", async ({ page }) => {
+test("sorts by tint, round the colour wheel", async ({ page }) => {
   await seed(page)
-  await sortBy(page, "Colour")
+  await sortBy(page, "Tint")
   // Coral, amber, teal, sky.
   await expect(titles(page)).toHaveText(["Charlie", "Alpha", "Delta", "Bravo"])
 })
@@ -118,6 +119,6 @@ test("going back to the old order, from the toast", async ({ page }) => {
     .getByRole("region", { name: /Notifications/ })
     .getByRole("button", { name: "Undo" })
     .click()
-  await expect(selected(page, "By date")).toBeVisible()
+  await expect(selected(page, "Date")).toBeVisible()
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
 })

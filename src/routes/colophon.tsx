@@ -396,20 +396,21 @@ function Colophon() {
             </P>
             <Sub id="orders" title="Four orders">
               <P>
-                By date, the default, puts what’s coming first, soonest at the
-                top, then what’s been, most recent first; a yearly event goes by
-                its next time round. A–Z uses an <C>Intl.Collator</C>, so case
+                Date, the default, puts what’s coming first, soonest at the top,
+                then what’s been, most recent first; a yearly event goes by its
+                next time round. A–Z uses an <C>Intl.Collator</C>, so case
                 doesn’t matter and “Event 9” comes before “Event 10”. Custom is
                 the order the events are kept in, which a drag sets, and a new
                 event goes to its top.
               </P>
               <P>
-                Colour goes round the colour wheel, from coral to pink, with the
-                greys last. A preset has its hue written down; a colour picked
-                by hand is a hex code, so it’s turned into OKLCH, the space the
-                presets are written in, to find its place among them. A sea
-                green lands between lime and teal. The sort is stable over the
-                date order, so the events of one colour keep theirs.
+                Tint, the card’s colour, goes round the colour wheel, from coral
+                to pink, with the greys last. A preset has its hue written down;
+                a colour picked by hand is a hex code, so it’s turned into
+                OKLCH, the space the presets are written in, to find its place
+                among them. A sea green lands between lime and teal. The sort is
+                stable over the date order, so the events of one colour keep
+                theirs.
               </P>
               <Code example={code.colourSort} />
             </Sub>
@@ -425,10 +426,10 @@ function Colophon() {
                 pointer, and its place shows faded where it will land.
               </P>
               <P>
-                Dropping a card from the date or A–Z order makes the order you
-                see the custom one, and switches to it, with an Undo in a toast
-                to go back. Searching hides the grips: moving a card among the
-                matches would leave its place among the rest unclear.
+                Dropping a card from any other order makes the order you see the
+                custom one, and switches to it, with an Undo in a toast to go
+                back. Searching hides the grips: moving a card among the matches
+                would leave its place among the rest unclear.
               </P>
               <Code example={code.sortable} />
               <P>

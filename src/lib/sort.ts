@@ -4,16 +4,19 @@ import { type YonkEvent, sortEvents } from "./events"
 /**
  * How the events are ordered: by date (upcoming soonest first, then the past,
  * most recent first), by hand (the order they're kept in, which dragging a
- * card sets), by title, or by colour.
+ * card sets), by title, or by tint: the card's colour.
  */
-export type SortMode = "date" | "custom" | "title" | "colour"
+export type SortMode = "date" | "az" | "tint" | "custom"
 
 export const SORT_MODES: { value: SortMode; label: string }[] = [
-  { value: "date", label: "By date" },
+  { value: "date", label: "Date" },
+  { value: "az", label: "A–Z" },
+  { value: "tint", label: "Tint" },
   { value: "custom", label: "Custom" },
-  { value: "title", label: "A–Z" },
-  { value: "colour", label: "Colour" },
 ]
+
+/** The names these had before, as they may still be stored. */
+const RENAMED: Record<string, SortMode> = { title: "az", colour: "tint" }
 
 const KEY = "yonks:sort"
 
@@ -29,7 +32,7 @@ export function arrange(
   locale = "en-GB"
 ): YonkEvent[] {
   if (mode === "custom") return events
-  if (mode === "title") {
+  if (mode === "az") {
     const collator = new Intl.Collator(locale, {
       sensitivity: "base",
       numeric: true,
@@ -37,7 +40,7 @@ export function arrange(
     return events.toSorted((a, b) => collator.compare(a.title, b.title))
   }
   const byDate = sortEvents(events, now)
-  if (mode === "colour") {
+  if (mode === "tint") {
     // Stable, so the events of one colour stay in date order.
     const place = new Map(byDate.map((e) => [e, colourPlace(e.color)]))
     return byDate.toSorted((a, b) => place.get(a)! - place.get(b)!)
@@ -98,7 +101,8 @@ export function getSortMode(): SortMode {
   if (cache) return cache
   try {
     const stored = localStorage.getItem(KEY)
-    cache = isSortMode(stored) ? stored : "date"
+    const mode = (stored && RENAMED[stored]) ?? stored
+    cache = isSortMode(mode) ? mode : "date"
   } catch {
     cache = "date"
   }

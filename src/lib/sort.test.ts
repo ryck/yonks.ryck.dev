@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import type { YonkEvent } from "./events"
 import { arrange, colourPlace, hexToOklch, isSortMode } from "./sort"
@@ -37,7 +37,7 @@ describe("arrange", () => {
   })
 
   it("A–Z: ignoring case, with numbers in number order", () => {
-    expect(titles(arrange(events, "title", now))).toEqual([
+    expect(titles(arrange(events, "az", now))).toEqual([
       "Alpha",
       "bravo",
       "Event 9",
@@ -51,7 +51,7 @@ const coloured = (title: string, color: YonkEvent["color"]) => ({
   color,
 })
 
-describe("colour", () => {
+describe("tint", () => {
   it("goes round the wheel from coral to pink, then the greys", () => {
     const list = [
       coloured("slate", "slate"),
@@ -60,7 +60,7 @@ describe("colour", () => {
       coloured("coral", "coral"),
       coloured("lime", "lime"),
     ]
-    expect(titles(arrange(list, "colour", now))).toEqual([
+    expect(titles(arrange(list, "tint", now))).toEqual([
       "coral",
       "lime",
       "sky",
@@ -83,7 +83,7 @@ describe("colour", () => {
       { ...coloured("later", "sky"), date: "2028-01-01T00:00:00" },
       { ...coloured("sooner", "sky"), date: "2027-02-01T00:00:00" },
     ]
-    expect(titles(arrange(list, "colour", now))).toEqual(["sooner", "later"])
+    expect(titles(arrange(list, "tint", now))).toEqual(["sooner", "later"])
   })
 })
 
@@ -99,8 +99,23 @@ describe("hexToOklch", () => {
 
 describe("isSortMode", () => {
   it("knows the four", () => {
-    expect(["date", "custom", "title", "colour"].every(isSortMode)).toBe(true)
+    expect(["date", "az", "tint", "custom"].every(isSortMode)).toBe(true)
+    expect(isSortMode("title")).toBe(false)
     expect(isSortMode("size")).toBe(false)
     expect(isSortMode(null)).toBe(false)
+  })
+})
+
+describe("getSortMode", () => {
+  it("reads the old names as the new", async () => {
+    const memory = new Map<string, string>([["yonks:sort", "colour"]])
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => memory.get(k) ?? null,
+      setItem: (k: string, v: string) => void memory.set(k, v),
+    })
+    vi.resetModules()
+    const { getSortMode } = await import("./sort")
+    expect(getSortMode()).toBe("tint")
+    vi.unstubAllGlobals()
   })
 })

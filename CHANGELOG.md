@@ -6,7 +6,7 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ### Added
 
-- Sort your events by date, in your own order, A–Z or by colour, from the tabs above them. For your own order, drag a card by the grip under its menu (on a phone, press and hold the grip), or pick it up from the keyboard with Space and move it with the arrows.
+- Sort your events by date, A–Z, tint (their colour) or in your own order, from the tabs above them. For your own order, drag a card by the grip under its menu (on a phone, press and hold the grip), or pick it up from the keyboard with Space and move it with the arrows.
 - Two-letter keyboard shortcuts, vim style, as on ryck.dev: N then E for a new event, V then S for the suggestions, I then E to import, E then E to export, T then T to switch between light and dark.
 - The 404 page’s button says Home, with a home icon.
 

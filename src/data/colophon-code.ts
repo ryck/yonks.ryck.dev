@@ -456,7 +456,7 @@ export const backupImport: Example = {
 export const colourSort: Example = {
   file: "src/lib/sort.ts",
   lang: "ts",
-  code: `if (mode === "colour") {
+  code: `if (mode === "tint") {
   // Stable, so the events of one colour stay in date order.
   const place = new Map(byDate.map((e) => [e, colourPlace(e.color)]))
   return byDate.toSorted((a, b) => place.get(a)! - place.get(b)!)

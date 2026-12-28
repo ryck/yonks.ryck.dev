@@ -3,7 +3,7 @@ import {
   CalendarDaysIcon,
   GripVerticalIcon,
   type LucideIcon,
-  PaletteIcon,
+  PipetteIcon,
 } from "lucide-react"
 
 import { TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -11,9 +11,9 @@ import { SORT_MODES, type SortMode } from "@/lib/sort"
 
 const ICONS: Record<SortMode, LucideIcon> = {
   date: CalendarDaysIcon,
+  az: ArrowDownAZIcon,
+  tint: PipetteIcon,
   custom: GripVerticalIcon,
-  title: ArrowDownAZIcon,
-  colour: PaletteIcon,
 }
 
 /**
