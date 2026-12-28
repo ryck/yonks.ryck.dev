@@ -55,7 +55,7 @@ test("a yearly event counts to its next time round", async ({ page }) => {
 
   await page.getByRole("button", { name: /in other units/ }).click()
   await expect(page.getByRole("dialog")).toContainText(
-    "Since the first: 69 years"
+    /69 years.*since the first/
   )
   await page.keyboard.press("Escape")
 

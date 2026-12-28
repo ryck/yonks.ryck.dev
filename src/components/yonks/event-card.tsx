@@ -1,6 +1,5 @@
 import {
   ArrowLeftIcon,
-  Calendar1Icon,
   ArrowRightIcon,
   CalendarIcon,
   CalendarPlusIcon,
@@ -258,16 +257,20 @@ export function EventCard({
                 </span>
               </PopoverHeader>
               {sinceFirst && (
-                <p className="flex items-center gap-1.5 text-xs">
-                  {/* The icon for the eye; the words for screen readers. */}
-                  <span
-                    title="Since the first"
-                    className="text-muted-foreground"
-                  >
-                    <Calendar1Icon aria-hidden className="size-3.5" />
+                // Like the counts below, with what it is where a milestone
+                // has its date.
+                <p className="flex flex-wrap items-baseline justify-between gap-x-4 tabular-nums">
+                  <span className="flex flex-wrap gap-x-1.5">
+                    {sinceFirst.map((p) => (
+                      <span key={p.unit} className="whitespace-nowrap">
+                        <span className="font-semibold">{p.n}</span>{" "}
+                        <span className="text-muted-foreground">{p.unit}</span>
+                      </span>
+                    ))}
+                  </span>{" "}
+                  <span className="text-right font-mono text-xs whitespace-nowrap text-muted-foreground">
+                    since the first
                   </span>
-                  <span className="sr-only">Since the first: </span>
-                  {sinceFirst.map((p) => `${p.n} ${p.unit}`).join(" ")}
                 </p>
               )}
               <ul className="grid gap-1 tabular-nums">
