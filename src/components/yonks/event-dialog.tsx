@@ -6,7 +6,14 @@ import {
   PipetteIcon,
 } from "lucide-react"
 import { lightFormat, set, startOfDay } from "date-fns"
-import { useId, useState } from "react"
+import {
+  memo,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react"
 
 import { EmojiPicker } from "@/components/reui/emoji-picker"
 import { Button } from "@/components/ui/button"
@@ -109,6 +116,19 @@ export function EventDialog({
   template?: EventDraft
   onSave: (draft: EventDraft) => void
 }) {
+  // The page re-renders as each minute turns, with new callbacks each time. The form gets callbacks that never change, and
+  // is memoised, so those ticks stop here: re-rendering it remounts the
+  // calendar's month and year dropdowns, which shuts them as they open.
+  const latest = useRef({ onSave, onOpenChange })
+  useLayoutEffect(() => {
+    latest.current = { onSave, onOpenChange }
+  })
+  const save = useCallback((draft: EventDraft) => {
+    latest.current.onSave(draft)
+    latest.current.onOpenChange(false)
+  }, [])
+  const cancel = useCallback(() => latest.current.onOpenChange(false), [])
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto sm:max-w-md">
@@ -117,11 +137,8 @@ export function EventDialog({
           <EventForm
             initial={initial}
             template={template}
-            onSave={(draft) => {
-              onSave(draft)
-              onOpenChange(false)
-            }}
-            onCancel={() => onOpenChange(false)}
+            onSave={save}
+            onCancel={cancel}
           />
         )}
       </DialogContent>
@@ -131,11 +148,11 @@ export function EventDialog({
 
 /** The card as it will look, counting live. */
 function LivePreview({ event }: { event: EventDraft }) {
-  const now = useNow(1000)
+  const now = useNow()
   return <EventCard event={event} now={now} />
 }
 
-function EventForm({
+const EventForm = memo(function EventForm({
   initial,
   template,
   onSave,
@@ -436,4 +453,4 @@ function EventForm({
       </DialogFooter>
     </form>
   )
-}
+})

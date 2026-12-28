@@ -46,6 +46,7 @@ const toc: TableOfContentsItem[] = [
   { id: "counting", title: "Counting, with date-fns", depth: 3 },
   { id: "milestones", title: "Milestones", depth: 3 },
   { id: "two-zones", title: "Tested in two zones", depth: 3 },
+  { id: "ticking", title: "Ticking on the minute", depth: 3 },
   { id: "cards", title: "The cards", depth: 2 },
   { id: "colour", title: "Any colour, readable", depth: 3 },
   { id: "microformats", title: "Microformats", depth: 3 },
@@ -244,6 +245,38 @@ function Colophon() {
               </P>
               <Code example={code.twoZones} />
             </Sub>
+            <Sub id="ticking" title="Ticking on the minute">
+              <P>
+                Counts move on their own, so the page re-renders on a timer. It
+                used to tick every second whenever a card counted in minutes, as
+                a timer started when the page loaded and repeating every minute
+                could show a count up to 59 seconds late. Nothing on the page
+                shows seconds, so that was sixty renders a minute for one
+                change.
+              </P>
+              <P>
+                Now the clock waits for the next whole minute, then ticks once a
+                minute after that: counts change exactly when they should, and a
+                tab back from the background catches up at once.
+              </P>
+              <Code example={code.minuteClock} />
+              <P>
+                The ticks had a second cost. Each one re-rendered the open event
+                dialog, and shadcn’s Calendar defines its month and year
+                dropdowns inline, so every re-render remounted them, and closed
+                them as you opened them. The dialog now hands its form callbacks
+                that never change and memoises it, so the page’s ticks stop at
+                the dialog; the preview keeps its own clock.
+              </P>
+              <Code example={code.stableForm} />
+              <P>
+                Both have tests that run on a fake clock. One focuses the month
+                dropdown and runs three minutes of ticks past it; the other
+                checks a count changes the moment the minute turns, which a
+                clock timed from the page load would miss.
+              </P>
+              <Code example={code.clockTest} />
+            </Sub>
           </Section>
 
           <Section id="cards" title="The cards">
@@ -391,6 +424,16 @@ function Colophon() {
                 A space between flex items isn’t laid out, and isn’t read
                 either: “birthday· 71st”. Keep a real space in the text and let
                 the gap do the spacing.
+              </Pitfall>
+              <Pitfall title="Re-rendering a form on a timer">
+                A parent that ticks re-renders its children, and a component
+                that defines its parts inline remounts them: open dropdowns
+                close. Keep ticking state low in the tree, and give forms stable
+                callbacks.
+              </Pitfall>
+              <Pitfall title="A timer that starts with the page">
+                A one-minute interval started on load can be 59 seconds late.
+                Wait for the turn of the minute, then tick.
               </Pitfall>
               <Pitfall title="A fixed service worker cache name">
                 Every release piles new files into the same cache. Name the

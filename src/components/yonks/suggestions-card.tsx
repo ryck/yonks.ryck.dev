@@ -35,7 +35,7 @@ export function SuggestionsCard({
   className?: string
 }) {
   const events = useEvents()
-  const now = useNow(60_000)
+  const now = useNow()
   const added = new Set(
     (events ?? []).flatMap((e) => (e.suggestion ? [e.suggestion] : []))
   )

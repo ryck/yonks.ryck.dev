@@ -83,3 +83,36 @@ test("nothing links to the colophon or the changelog", async ({ page }) => {
   expect(urls).not.toContain("colophon")
   expect(urls).not.toContain("changelog")
 })
+
+test("counts move on as the minute turns", async ({ page }) => {
+  // 20 seconds before a minute turns (whole-minute zones agree on seconds).
+  await page.clock.install({ time: new Date("2027-03-01T10:15:40Z") })
+  await page.goto("/")
+  // 120 minutes and 10 seconds away, as wall-clock time in the browser.
+  await page.evaluate(() => {
+    const at = new Date(Date.now() + (120 * 60 + 10) * 1000)
+    // Swedish dates read 2027-03-01 12:16:00, in the browser's zone.
+    const date = at.toLocaleString("sv-SE").replace(" ", "T")
+    localStorage.setItem(
+      "yonks:events",
+      JSON.stringify([
+        {
+          id: "launch",
+          emoji: "🚀",
+          title: "Launch",
+          date,
+          unit: "minutes",
+          color: "amber",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ])
+    )
+  })
+  await page.reload()
+  const count = page.getByRole("button", { name: /in other units/ })
+  await expect(count).toHaveAccessibleName(/^120 minutes/)
+  // Just past the turn: 119 minutes 50 seconds to go. A clock timed from
+  // the page load wouldn't have ticked yet.
+  await page.clock.runFor("00:21")
+  await expect(count).toHaveAccessibleName(/^119 minutes/)
+})

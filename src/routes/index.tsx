@@ -64,13 +64,9 @@ const EventDialog = lazy(() =>
   loadDialog().then((m) => ({ default: m.EventDialog }))
 )
 
-/** Units that move within a minute tick every second; the rest every minute. */
-const FAST_UNITS = new Set(["minutes", "hours", "combined"])
-
 function Home() {
   const events = useEvents()
-  const fast = events?.some((e) => FAST_UNITS.has(e.unit)) ?? false
-  const now = useNow(fast ? 1000 : 60_000)
+  const now = useNow()
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<YonkEvent | undefined>()

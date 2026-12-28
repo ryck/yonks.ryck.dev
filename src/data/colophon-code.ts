@@ -294,3 +294,68 @@ page.locator("main li h3", { hasText: "Christmas" })
 // ✓ How a screen reader finds it, whatever the markup.
 page.getByRole("listitem").getByRole("heading", { name: "Christmas" })`,
 }
+
+export const minuteClock: Example = {
+  file: "src/hooks/use-now.ts",
+  lang: "ts",
+  code: `/** How long until the next whole minute, in ms. */
+const toNextMinute = (date: Date) =>
+  60_000 - (date.getSeconds() * 1000 + date.getMilliseconds())
+
+// Updated as each minute turns: nothing shows seconds, so a count can only
+// change then. Timed to the turn, not to the page load, so it never lags.
+export function useNow(): Date {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const tick = () => {
+      const date = new Date()
+      setNow(date)
+      clearTimeout(timer)
+      timer = setTimeout(tick, toNextMinute(date))
+    }
+    timer = setTimeout(tick, toNextMinute(new Date()))
+    // A background tab's timers are held back: catch up on return.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tick()
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [])
+  return now
+}`,
+}
+
+export const stableForm: Example = {
+  file: "src/components/yonks/event-dialog.tsx",
+  lang: "tsx",
+  code: `// The page re-renders as each minute turns, with new callbacks each time.
+// The form gets callbacks that never change, and is memoised, so those
+// ticks stop here: re-rendering it remounted the calendar's dropdowns.
+const latest = useRef({ onSave, onOpenChange })
+useLayoutEffect(() => {
+  latest.current = { onSave, onOpenChange }
+})
+const save = useCallback((draft: EventDraft) => {
+  latest.current.onSave(draft)
+  latest.current.onOpenChange(false)
+}, [])
+
+const EventForm = memo(function EventForm({ … }) { … })`,
+}
+
+export const clockTest: Example = {
+  file: "tests/e2e/basics.spec.ts",
+  lang: "ts",
+  code: `// 20 seconds before a minute turns; the event 120 minutes 10 seconds away.
+await page.clock.install({ time: new Date("2027-03-01T10:15:40Z") })
+…
+await expect(count).toHaveAccessibleName(/^120 minutes/)
+// Just past the turn: 119 minutes 50 seconds to go. A clock timed from
+// the page load wouldn't have ticked yet.
+await page.clock.runFor("00:21")
+await expect(count).toHaveAccessibleName(/^119 minutes/)`,
+}

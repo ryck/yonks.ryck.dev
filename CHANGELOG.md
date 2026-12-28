@@ -11,11 +11,13 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ### Changed
 
+- Counts move on exactly as each minute turns, and the page only updates then, rather than every second.
 - Half-year milestones only show within an event’s first year; after that, milestones are whole years.
 - On a phone, a long count is a step smaller, and its unit drops under the number when it still won’t fit. A long title gets two lines, and a yearly event’s ordinal always shows.
 
 ### Fixed
 
+- The calendar’s month and year dropdowns stay open while you pick, even with a card counting in minutes.
 - The keyboard shortcuts, the command palette and the shortcuts dialog work on every page, not just the home page.
 - The selected command in the palette is visible in dark mode.
 - Screen readers read a space between a title and its ordinal, and card titles sit at the right heading level.
