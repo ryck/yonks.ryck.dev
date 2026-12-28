@@ -20,7 +20,8 @@ import {
   SortableItemHandle,
   SortableOverlay,
 } from "@/components/ui/sortable"
-import { SortMenu } from "@/components/yonks/sort-menu"
+import { SortTabs } from "@/components/yonks/sort-tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import {
   EventSearch,
   SEARCH_FROM,
@@ -38,7 +39,7 @@ import { useNow } from "@/hooks/use-now"
 import { useSortMode } from "@/hooks/use-sort-mode"
 import type { YonkEvent } from "@/lib/events"
 import { useConventions } from "@/lib/locale"
-import { type SortMode, arrange, setSortMode } from "@/lib/sort"
+import { type SortMode, arrange, isSortMode, setSortMode } from "@/lib/sort"
 import { SITE_DESCRIPTION, SITE_TITLE, jsonLd, seo } from "@/lib/seo"
 import { decodeShare } from "@/lib/share"
 import { type PageRequest, onRequests } from "@/lib/page-requests"
@@ -126,6 +127,26 @@ function Home() {
     [sorted, searchable, query]
   )
 
+  const tabbed = (sorted?.length ?? 0) > 1
+  const results = (
+    <>
+      {shown && shown.length > 0 && (
+        <EventList
+          events={shown}
+          now={now}
+          onEdit={openDialog}
+          sortable={shown === sorted && shown.length > 1}
+          onReorder={(next) => reorder(next, mode)}
+        />
+      )}
+      {shown?.length === 0 && (
+        <p className="mt-10 text-center text-muted-foreground">
+          No events match “{query.trim()}”.
+        </p>
+      )}
+    </>
+  )
+
   // Search is the one shortcut of this page's own; the rest are app-wide
   // (AppCommands), and ask for New and Search through page requests.
   const hotkeys = useAppHotkeys()
@@ -162,18 +183,39 @@ function Home() {
           <h1 className="sr-only">Your events</h1>
         )}
 
+        {/*
+          The sort tabs and the list they order, its panel. With one event
+          there's nothing to sort, so no tabs.
+        */}
         {sorted && sorted.length > 0 && (
-          <div className="flex items-center justify-end gap-3">
-            {searchable && (
-              <EventSearch
-                value={query}
-                onChange={setQuery}
-                inputRef={searchRef}
-              />
+          <Tabs
+            value={mode}
+            onValueChange={(value) => {
+              if (isSortMode(value)) setSortMode(value)
+            }}
+            className="gap-0"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              {tabbed && <SortTabs />}
+              <div className="ml-auto flex items-center gap-3">
+                {searchable && (
+                  <EventSearch
+                    value={query}
+                    onChange={setQuery}
+                    inputRef={searchRef}
+                  />
+                )}
+                <NewButtonGroup onNew={openNew} canExport />
+              </div>
+            </div>
+            {tabbed ? (
+              <TabsContent value={mode} className="text-base">
+                {results}
+              </TabsContent>
+            ) : (
+              results
             )}
-            {sorted.length > 1 && <SortMenu />}
-            <NewButtonGroup onNew={openNew} canExport />
-          </div>
+          </Tabs>
         )}
 
         {firstVisit && (
@@ -183,21 +225,6 @@ function Home() {
             description="Start from a suggestion, or add your own."
             action={<NewButtonGroup onNew={openNew} canExport={false} />}
           />
-        )}
-
-        {shown && shown.length > 0 && (
-          <EventList
-            events={shown}
-            now={now}
-            onEdit={openDialog}
-            sortable={shown === sorted && shown.length > 1}
-            onReorder={(next) => reorder(next, mode)}
-          />
-        )}
-        {shown?.length === 0 && sorted && sorted.length > 0 && (
-          <p className="mt-10 text-center text-muted-foreground">
-            No events match “{query.trim()}”.
-          </p>
         )}
       </main>
 

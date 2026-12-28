@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { YonkEvent } from "./events"
-import { arrange, isSortMode } from "./sort"
+import { arrange, colourPlace, hexToOklch, isSortMode } from "./sort"
 
 const event = (title: string, date: string): YonkEvent => ({
   id: title,
@@ -46,9 +46,60 @@ describe("arrange", () => {
   })
 })
 
+const coloured = (title: string, color: YonkEvent["color"]) => ({
+  ...event(title, "2027-06-01"),
+  color,
+})
+
+describe("colour", () => {
+  it("goes round the wheel from coral to pink, then the greys", () => {
+    const list = [
+      coloured("slate", "slate"),
+      coloured("pink", "pink"),
+      coloured("sky", "sky"),
+      coloured("coral", "coral"),
+      coloured("lime", "lime"),
+    ]
+    expect(titles(arrange(list, "colour", now))).toEqual([
+      "coral",
+      "lime",
+      "sky",
+      "pink",
+      "slate",
+    ])
+  })
+
+  it("puts a custom colour among the presets of its hue", () => {
+    // A green between lime (135) and teal (180).
+    expect(colourPlace("#2e8b57")).toBeGreaterThan(colourPlace("lime"))
+    expect(colourPlace("#2e8b57")).toBeLessThan(colourPlace("teal"))
+    // Grey, light before dark, after every colour.
+    expect(colourPlace("#cccccc")).toBeGreaterThan(colourPlace("pink"))
+    expect(colourPlace("#cccccc")).toBeLessThan(colourPlace("#333333"))
+  })
+
+  it("keeps one colour's events in date order", () => {
+    const list = [
+      { ...coloured("later", "sky"), date: "2028-01-01T00:00:00" },
+      { ...coloured("sooner", "sky"), date: "2027-02-01T00:00:00" },
+    ]
+    expect(titles(arrange(list, "colour", now))).toEqual(["sooner", "later"])
+  })
+})
+
+describe("hexToOklch", () => {
+  it("matches the CSS reference values", () => {
+    const red = hexToOklch("#ff0000")
+    expect(red.l).toBeCloseTo(0.628, 3)
+    expect(red.c).toBeCloseTo(0.258, 3)
+    expect(red.h).toBeCloseTo(29.23, 1)
+    expect(hexToOklch("#ffffff").c).toBeCloseTo(0, 4)
+  })
+})
+
 describe("isSortMode", () => {
-  it("knows the three", () => {
-    expect(["date", "custom", "title"].every(isSortMode)).toBe(true)
+  it("knows the four", () => {
+    expect(["date", "custom", "title", "colour"].every(isSortMode)).toBe(true)
     expect(isSortMode("size")).toBe(false)
     expect(isSortMode(null)).toBe(false)
   })

@@ -53,9 +53,15 @@ async function moveBravoFirst(page: Page) {
 }
 
 async function sortBy(page: Page, label: string) {
-  await page.getByRole("button", { name: /^Sort:/ }).click()
-  await page.getByRole("menuitemradio", { name: label }).click()
+  await page
+    .getByRole("tablist", { name: "Sort" })
+    .getByRole("tab", { name: label })
+    .click()
 }
+
+/** The sort tab that's selected. */
+const selected = (page: Page, label: string) =>
+  page.getByRole("tab", { name: label, selected: true })
 
 test("sorts by date, by title, and back", async ({ page }) => {
   await seed(page)
@@ -63,10 +69,17 @@ test("sorts by date, by title, and back", async ({ page }) => {
   await sortBy(page, "A–Z")
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Charlie", "Delta"])
   await page.reload()
-  await expect(page.getByRole("button", { name: "Sort: A–Z" })).toBeVisible()
+  await expect(selected(page, "A–Z")).toBeVisible()
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Charlie", "Delta"])
   await sortBy(page, "By date")
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
+})
+
+test("sorts by colour, round the wheel", async ({ page }) => {
+  await seed(page)
+  await sortBy(page, "Colour")
+  // Coral, amber, teal, sky.
+  await expect(titles(page)).toHaveText(["Charlie", "Alpha", "Delta", "Bravo"])
 })
 
 test("a card dragged by its grip keeps its place, as Custom", async ({
@@ -87,7 +100,7 @@ test("a card dragged by its grip keeps its place, as Custom", async ({
   await page.mouse.up()
 
   await expect(titles(page).first()).toHaveText("Delta")
-  await expect(page.getByRole("button", { name: "Sort: Custom" })).toBeVisible()
+  await expect(selected(page, "Custom")).toBeVisible()
   await page.reload()
   await expect(titles(page)).toHaveText(["Delta", "Alpha", "Bravo", "Charlie"])
 })
@@ -105,8 +118,6 @@ test("going back to the old order, from the toast", async ({ page }) => {
     .getByRole("region", { name: /Notifications/ })
     .getByRole("button", { name: "Undo" })
     .click()
-  await expect(
-    page.getByRole("button", { name: "Sort: By date" })
-  ).toBeVisible()
+  await expect(selected(page, "By date")).toBeVisible()
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
 })
