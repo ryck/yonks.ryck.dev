@@ -65,6 +65,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/browser-playwright": "5.1.2",
+    "emojibase-data": "17.0.0",
     "lefthook": "^2.3.3",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",

@@ -81,3 +81,30 @@ test("the calendar's dropdowns stay open while the page ticks", async ({
   await page.clock.runFor("03:00")
   await expect(month).toBeFocused()
 })
+
+// The picker's data is the site's own copy (vite/emojibase-data.ts): nothing
+// goes to jsDelivr, or anywhere else.
+test("the emoji picker loads its data from the site", async ({
+  page,
+  baseURL,
+}) => {
+  const site = new URL(baseURL!).origin
+  const elsewhere: string[] = []
+  page.on("request", (request) => {
+    const url = new URL(request.url())
+    if (url.origin !== site) elsewhere.push(url.href)
+  })
+  await page.goto("/")
+  await page.getByRole("button", { name: "New", exact: true }).click()
+  const dialog = page.getByRole("dialog", { name: "New event" })
+  await dialog.getByRole("button", { name: /emoji: Party popper/ }).click()
+  await page.getByRole("combobox", { name: "Search emoji" }).fill("rocket")
+  await page
+    .getByRole("option", { name: /rocket/i })
+    .first()
+    .click()
+  await expect(
+    dialog.getByRole("button", { name: /emoji: Rocket/ })
+  ).toContainText("🚀")
+  expect(elsewhere).toEqual([])
+})

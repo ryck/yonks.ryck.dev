@@ -228,6 +228,8 @@ const EventForm = memo(function EventForm({
           <Label htmlFor={`${ids}-emoji`}>Icon</Label>
           <EmojiPicker
             id={`${ids}-emoji`}
+            // The site's own copy (vite/emojibase-data.ts), not jsDelivr.
+            dataUrl={import.meta.env.EMOJIBASE_URL}
             value={emoji}
             onValueChange={(value) => {
               if (value) setEmoji(value)

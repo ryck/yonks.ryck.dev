@@ -8,11 +8,18 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 
+import {
+  EMOJIBASE_FILES,
+  EMOJIBASE_URL,
+  emojibaseData,
+} from "./vite/emojibase-data"
+
 /**
  * Names the service worker's cache after the build: `__BUILD__` in sw.js
  * becomes a hash of the client bundle's file names, which carry content
  * hashes. Same code, same cache; new code, a new cache, and sw.js changes, so
- * browsers install the new worker and it clears the old cache.
+ * browsers install the new worker and it clears the old cache. The emoji
+ * picker's data goes in its precache too, so the picker works offline.
  */
 function stampServiceWorker(): Plugin {
   return {
@@ -26,9 +33,12 @@ function stampServiceWorker(): Plugin {
         .update(Object.keys(bundle).toSorted().join("\n"))
         .digest("hex")
         .slice(0, 10)
+      const emoji = EMOJIBASE_FILES.map((f) => `${EMOJIBASE_URL}/${f}`)
       writeFileSync(
         file,
-        readFileSync(file, "utf8").replaceAll("__BUILD__", build)
+        readFileSync(file, "utf8")
+          .replaceAll("__BUILD__", build)
+          .replace('["__EMOJIBASE_FILES__"]', JSON.stringify(emoji))
       )
     },
   }
@@ -73,6 +83,7 @@ const config = defineConfig({
   },
   plugins: [
     stampServiceWorker(),
+    emojibaseData(),
     tailwindcss(),
     // Prerendered to static HTML rather than server-rendered. Every route reads
     // from a TS module in src/data — there is no request-time data anywhere, so

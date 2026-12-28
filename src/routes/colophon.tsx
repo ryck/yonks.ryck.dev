@@ -435,6 +435,12 @@ function Colophon() {
                 A one-minute interval started on load can be 59 seconds late.
                 Wait for the turn of the minute, then tick.
               </Pitfall>
+              <Pitfall title="A CDN nobody chose">
+                The emoji picker fetched its data from jsDelivr by default,
+                which no one had decided: it sent every visitor to a third
+                party, broke offline, and failed CI during an outage. The site
+                now serves its own copy, from a pinned package.
+              </Pitfall>
               <Pitfall title="A fixed service worker cache name">
                 Every release piles new files into the same cache. Name the
                 cache after the build.

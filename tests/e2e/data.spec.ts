@@ -82,6 +82,14 @@ test("works offline after one visit", async ({ page, context }) => {
   ).toBeVisible()
   await page.goto("/")
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1)
+  // The emoji picker too, though it never opened online: its data is in the
+  // service worker's precache.
+  await page.getByRole("button", { name: "New", exact: true }).click()
+  await page.getByRole("button", { name: /emoji: Party popper/ }).click()
+  await page.getByRole("combobox", { name: "Search emoji" }).fill("rocket")
+  await expect(
+    page.getByRole("option", { name: /rocket/i }).first()
+  ).toBeVisible()
 })
 
 test("a shared birthday stays on its day in another timezone", async ({

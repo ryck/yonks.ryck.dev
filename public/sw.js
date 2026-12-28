@@ -6,7 +6,14 @@ const CACHE = "yonks-__BUILD__"
 
 // Every page, so each works offline even if only another was visited.
 const PAGES = ["/", "/suggestions"]
-const STATIC = ["/favicon.svg", "/manifest.json", "/icon-192.png"]
+// The emoji picker's data (vite/emojibase-data.ts), listed by the build.
+const EMOJI_DATA = ["__EMOJIBASE_FILES__"]
+const STATIC = [
+  "/favicon.svg",
+  "/manifest.json",
+  "/icon-192.png",
+  ...EMOJI_DATA,
+]
 // "/assets/x.js" in HTML and CSS, "assets/x.js" in the bundler's preload map.
 const ASSET = /["'`(]\/?(assets\/[^"'`\s)]+)/g
 // A chunk's imports of its siblings, lazy ones included: `./measure-B3x.js`.
