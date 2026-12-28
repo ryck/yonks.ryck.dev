@@ -25,8 +25,10 @@ import {
 import { Keys } from "@/components/keys"
 import { toggleTheme } from "@/components/theme-toggle"
 import type { appHotkeys } from "@/lib/app-hotkeys"
+import { SORT_MODES, type SortMode } from "@/lib/sort"
 
 import { exportEvents } from "./backup-actions"
+import { SORT_ICONS } from "./sort-tabs"
 
 type Action = {
   label: string
@@ -48,6 +50,7 @@ export function CommandPalette({
   onSearch,
   onImport,
   onShortcuts,
+  onSort,
   canExport,
 }: {
   open: boolean
@@ -57,6 +60,8 @@ export function CommandPalette({
   onSearch?: () => void
   onImport: () => void
   onShortcuts: () => void
+  /** Only when there's more than one event to sort. */
+  onSort?: (mode: SortMode) => void
   canExport: boolean
 }) {
   const navigate = useNavigate()
@@ -92,6 +97,19 @@ export function CommandPalette({
         },
       ],
     },
+    ...(onSort
+      ? [
+          {
+            heading: "Sort",
+            actions: SORT_MODES.map(({ value, hotkey }) => ({
+              label: hotkeys[hotkey].meta?.name ?? value,
+              icon: SORT_ICONS[value],
+              run: () => onSort(value),
+              hotkey,
+            })),
+          },
+        ]
+      : []),
     {
       heading: "Backup",
       actions: [

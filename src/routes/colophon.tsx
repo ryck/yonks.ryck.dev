@@ -445,7 +445,8 @@ function Colophon() {
               Everything has a shortcut, defined once and read by the shortcuts
               dialog (<C>?</C>), the command palette (<C>⌘K</C>) and the
               tooltips. Two-letter shortcuts are an action’s initials, as on
-              ryck.dev: N then E for a new event, E then E to export.
+              ryck.dev: N then E for a new event, E then E to export, S then D,
+              A, T or C to sort by date, A–Z, tint or your own order.
             </P>
             <Code example={code.hotkeys} />
             <Shot

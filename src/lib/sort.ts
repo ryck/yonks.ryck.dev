@@ -1,3 +1,4 @@
+import type { appHotkeys } from "./app-hotkeys"
 import { COLORS, type EventColor, isCustomColor } from "./colors"
 import { type YonkEvent, sortEvents } from "./events"
 
@@ -8,12 +9,17 @@ import { type YonkEvent, sortEvents } from "./events"
  */
 export type SortMode = "date" | "az" | "tint" | "custom"
 
-export const SORT_MODES: { value: SortMode; label: string }[] = [
-  { value: "date", label: "Date" },
-  { value: "az", label: "A–Z" },
-  { value: "tint", label: "Tint" },
-  { value: "custom", label: "Custom" },
-]
+export const SORT_MODES = [
+  { value: "date", label: "Date", hotkey: "sort.date" },
+  { value: "az", label: "A–Z", hotkey: "sort.az" },
+  { value: "tint", label: "Tint", hotkey: "sort.tint" },
+  { value: "custom", label: "Custom", hotkey: "sort.custom" },
+] as const satisfies readonly {
+  value: SortMode
+  label: string
+  /** Its shortcut, in app-hotkeys.ts. */
+  hotkey: keyof typeof appHotkeys
+}[]
 
 /** The names these had before, as they may still be stored. */
 const RENAMED: Record<string, SortMode> = { title: "az", colour: "tint" }

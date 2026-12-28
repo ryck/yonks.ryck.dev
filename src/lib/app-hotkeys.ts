@@ -30,6 +30,22 @@ export const appHotkeys = defineAppHotkeys({
     hotkey: ["V", "S"],
     meta: { name: "View suggestions", group: "Events" },
   },
+  "sort.date": {
+    hotkey: ["S", "D"],
+    meta: { name: "Sort by date", group: "Sort" },
+  },
+  "sort.az": {
+    hotkey: ["S", "A"],
+    meta: { name: "Sort A–Z", group: "Sort" },
+  },
+  "sort.tint": {
+    hotkey: ["S", "T"],
+    meta: { name: "Sort by tint", group: "Sort" },
+  },
+  "sort.custom": {
+    hotkey: ["S", "C"],
+    meta: { name: "Sort in your own order", group: "Sort" },
+  },
   "events.import": {
     hotkey: ["I", "E"],
     meta: { name: "Import events", group: "Backup" },

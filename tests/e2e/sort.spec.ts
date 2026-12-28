@@ -30,6 +30,8 @@ async function seed(page: Page) {
     )
   }, EVENTS)
   await page.reload()
+  // The cards come from storage, after hydration: the shortcuts are on.
+  await expect(titles(page)).toHaveCount(EVENTS.length)
 }
 
 const titles = (page: Page) =>
@@ -121,4 +123,53 @@ test("going back to the old order, from the toast", async ({ page }) => {
     .click()
   await expect(selected(page, "Date")).toBeVisible()
   await expect(titles(page)).toHaveText(["Alpha", "Bravo", "Delta", "Charlie"])
+})
+
+test("S then a letter sorts", async ({ page }) => {
+  await seed(page)
+  await page.keyboard.press("s")
+  await page.keyboard.press("t")
+  await expect(selected(page, "Tint")).toBeVisible()
+  await expect(titles(page)).toHaveText(["Charlie", "Alpha", "Delta", "Bravo"])
+  await page.keyboard.press("s")
+  await page.keyboard.press("a")
+  await expect(selected(page, "A–Z")).toBeVisible()
+  await page.keyboard.press("s")
+  await page.keyboard.press("c")
+  await expect(selected(page, "Custom")).toBeVisible()
+  await page.keyboard.press("s")
+  await page.keyboard.press("d")
+  await expect(selected(page, "Date")).toBeVisible()
+})
+
+test("from another page, a sort shortcut sorts and goes home", async ({
+  page,
+}) => {
+  await seed(page)
+  await page.goto("/suggestions")
+  await page.keyboard.press("s")
+  await page.keyboard.press("a")
+  await expect(page).toHaveURL(/\/$/)
+  await expect(selected(page, "A–Z")).toBeVisible()
+})
+
+test("the palette sorts too", async ({ page }) => {
+  await seed(page)
+  await page.keyboard.press("Control+k")
+  await page.getByPlaceholder("Type a command…").fill("tint")
+  await page
+    .getByRole("dialog", { name: "Commands" })
+    .getByRole("option", { name: /Sort by tint/ })
+    .click()
+  await expect(selected(page, "Tint")).toBeVisible()
+})
+
+test("each tab's tooltip names its shortcut", async ({ page, isMobile }) => {
+  test.skip(isMobile, "No hover on a phone.")
+  await seed(page)
+  await page.getByRole("tab", { name: "Tint" }).hover()
+  // Base UI's tooltip has no role: found by its text.
+  const tip = page.getByText("Sort by tint")
+  await expect(tip).toBeVisible()
+  await expect(tip).toContainText(/S\s*T$/)
 })

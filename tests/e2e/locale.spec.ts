@@ -24,6 +24,14 @@ async function seed(page: Page) {
     )
   )
   await page.reload()
+  // The card comes from storage, after hydration.
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1)
+}
+
+/** Home, once hydrated: the suggestions' groups render only then. */
+async function home(page: Page) {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: "Upcoming" })).toBeVisible()
 }
 
 /** The calendar's first day: its name starts with the weekday. */
@@ -39,7 +47,7 @@ test.describe("in American English", () => {
   test.use({ locale: "en-US" })
 
   test("the week starts on Sunday", async ({ page }) => {
-    await page.goto("/")
+    await home(page)
     const dialog = await openNew(page)
     await dialog.getByRole("button", { name: "Date" }).click()
     await expect(firstDay(page)).toHaveAccessibleName(/^Sunday,/)
@@ -60,7 +68,7 @@ test.describe("in British English", () => {
   test.use({ locale: "en-GB" })
 
   test("the week starts on Monday", async ({ page }) => {
-    await page.goto("/")
+    await home(page)
     const dialog = await openNew(page)
     await dialog.getByRole("button", { name: "Date" }).click()
     await expect(firstDay(page)).toHaveAccessibleName(/^Monday,/)

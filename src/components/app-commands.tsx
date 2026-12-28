@@ -13,6 +13,7 @@ import { CommandPalette } from "@/components/yonks/command-palette"
 import { ShortcutsDialog } from "@/components/yonks/shortcuts-dialog"
 import { useEvents } from "@/hooks/use-events"
 import { request } from "@/lib/page-requests"
+import { type SortMode, setSortMode } from "@/lib/sort"
 
 const AppCommandsContext = createContext({ openShortcuts: () => {} })
 
@@ -55,6 +56,20 @@ export function AppCommands({ children }: { children: ReactNode }) {
   useHotkey(hotkeys["events.import"], picker.open)
   useHotkey(hotkeys["events.export"], exportEvents, { enabled: hasEvents })
 
+  // S then D, A, T or C: the sort orders, once there are two events to sort.
+  // Away from home, they sort and go there.
+  const canSort = (events?.length ?? 0) > 1
+  function sortBy(mode: SortMode) {
+    setSortMode(mode)
+    if (!home) void navigate({ to: "/" })
+  }
+  useHotkey(hotkeys["sort.date"], () => sortBy("date"), { enabled: canSort })
+  useHotkey(hotkeys["sort.az"], () => sortBy("az"), { enabled: canSort })
+  useHotkey(hotkeys["sort.tint"], () => sortBy("tint"), { enabled: canSort })
+  useHotkey(hotkeys["sort.custom"], () => sortBy("custom"), {
+    enabled: canSort,
+  })
+
   // The home page registers the search shortcut when it has a search box.
   // Suspended counts: the palette, while open, suspends the page's shortcuts.
   const searchable = useAppHotkeyList().some(
@@ -75,6 +90,7 @@ export function AppCommands({ children }: { children: ReactNode }) {
         onSearch={searchable ? () => request("search") : undefined}
         onShortcuts={() => setShortcutsOpen(true)}
         onImport={picker.open}
+        onSort={canSort ? sortBy : undefined}
         canExport={hasEvents}
       />
     </AppCommandsContext>
