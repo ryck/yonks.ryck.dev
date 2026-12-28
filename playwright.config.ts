@@ -15,15 +15,24 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:4799",
     trace: "retain-on-failure",
   },
-  // In zones either side of UTC, so dates must follow the browser's.
+  // In zones either side of UTC, so dates must follow the browser's. In
+  // British English, which the tests read; locale.spec.ts tries others.
   projects: [
     {
       name: "desktop",
-      use: { ...devices["Desktop Chrome"], timezoneId: "Pacific/Auckland" },
+      use: {
+        ...devices["Desktop Chrome"],
+        timezoneId: "Pacific/Auckland",
+        locale: "en-GB",
+      },
     },
     {
       name: "mobile",
-      use: { ...devices["Pixel 7"], timezoneId: "America/Los_Angeles" },
+      use: {
+        ...devices["Pixel 7"],
+        timezoneId: "America/Los_Angeles",
+        locale: "en-GB",
+      },
     },
   ],
   webServer: {

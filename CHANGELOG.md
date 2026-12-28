@@ -11,6 +11,7 @@ What changed in how yonks works, newest first and grouped by day. Docs, tests an
 
 ### Changed
 
+- Dates and times follow your browser’s language and region: the calendar starts the week on the right day (Monday in the UK, Sunday in the US), and times use a 12 or 24-hour clock to match.
 - The emoji picker’s list comes from yonks itself rather than a public CDN: nothing is asked of anyone else, and the picker works offline.
 - Counts move on exactly as each minute turns, and the page only updates then, rather than every second.
 - Half-year milestones only show within an event’s first year; after that, milestones are whole years.

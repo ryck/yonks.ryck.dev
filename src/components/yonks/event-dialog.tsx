@@ -59,6 +59,7 @@ import {
   TimePickerValue,
 } from "@/components/reui/time-picker"
 import { useNow } from "@/hooks/use-now"
+import { useConventions, useDateFormats } from "@/lib/locale"
 import {
   COLORS,
   COLOR_KEYS,
@@ -77,12 +78,6 @@ import {
 import { cn } from "cn"
 
 import { EventCard } from "./event-card"
-
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-})
 
 /** Where the custom picker starts: the sky preset, near enough. */
 const DEFAULT_CUSTOM: CustomColor = "#2f6fc4"
@@ -170,6 +165,8 @@ const EventForm = memo(function EventForm({
   // Calendar defines its parts inline), which shut them as they opened.
   const [now] = useState(() => new Date())
   const ids = useId()
+  const locale = useConventions()
+  const formats = useDateFormats()
 
   const [emoji, setEmoji] = useState(start.emoji)
   const [title, setTitle] = useState(start.title)
@@ -270,7 +267,7 @@ const EventForm = memo(function EventForm({
               }
             >
               <CalendarIcon />
-              {day ? dayFormat.format(day) : "Pick a date"}
+              {day ? formats.long.format(day) : "Pick a date"}
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
@@ -278,6 +275,7 @@ const EventForm = memo(function EventForm({
                 selected={day}
                 defaultMonth={day ?? now}
                 captionLayout="dropdown"
+                weekStartsOn={locale.weekStartsOn}
                 startMonth={new Date(1900, 0)}
                 endMonth={new Date(now.getFullYear() + 100, 11)}
                 onSelect={(selected) => {
@@ -295,7 +293,7 @@ const EventForm = memo(function EventForm({
             id={`${ids}-time`}
             value={time}
             onValueChange={(value) => setTime(value ?? "00:00")}
-            hourCycle={24}
+            hourCycle={locale.hourCycle}
           >
             <TimePickerTrigger className="justify-start">
               <ClockIcon />

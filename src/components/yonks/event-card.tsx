@@ -41,33 +41,18 @@ import { type EventDraft, UNITS, occurrence, ordinal } from "@/lib/events"
 import { milestoneLabel, milestones } from "@/lib/milestones"
 import { download } from "@/lib/download"
 import { icsFileName, toIcs } from "@/lib/ics"
+import { type DateFormats, useDateFormats } from "@/lib/locale"
 import { shareUrl } from "@/lib/share"
 import { cn } from "cn"
 
 import { usePointerGlow } from "./pointer-glow"
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-})
-/** "4 May 1956": a yearly event's first date, short enough for the menu. */
-const yearlyFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-})
-const timeFormat = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-})
-
-export function formatDate(date: Date): string {
+/** A date, and its time unless it's midnight, as the browser writes them. */
+export function formatDate(date: Date, formats: DateFormats): string {
   const midnight = date.getTime() === startOfDay(date).getTime()
   return midnight
-    ? dateFormat.format(date)
-    : `${dateFormat.format(date)}, ${timeFormat.format(date)}`
+    ? formats.date.format(date)
+    : `${formats.date.format(date)}, ${formats.time.format(date)}`
 }
 
 /** `← since` for the past, `until →` for the future, and a yearly event's day. */
@@ -155,6 +140,7 @@ export function EventCard({
 }) {
   // The first date, and the one counted to: for a yearly event, the next
   // time it comes round.
+  const formats = useDateFormats()
   const first = new Date(event.date)
   const when = occurrence(event, now)
   const date = when.date
@@ -308,7 +294,7 @@ export function EventCard({
                           </span>
                         </span>
                         <span className="text-right font-mono text-xs whitespace-nowrap text-muted-foreground">
-                          {formatDate(m.at)}
+                          {formatDate(m.at, formats)}
                         </span>
                       </li>
                     ))}
@@ -346,7 +332,7 @@ export function EventCard({
             notes, which otherwise show only in the menu. */}
         {valid && (
           <time className="dt-start sr-only" dateTime={date.toISOString()}>
-            {formatDate(date)}
+            {formatDate(date, formats)}
           </time>
         )}
         {event.notes && (
@@ -434,12 +420,12 @@ export function EventCard({
               (event.repeat === "yearly" ? (
                 <DropdownMenuItem disabled>
                   <RepeatIcon />
-                  Yearly · {yearlyFormat.format(first)}
+                  Yearly · {formats.short.format(first)}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem disabled>
                   <CalendarIcon />
-                  {formatDate(date)}
+                  {formatDate(date, formats)}
                 </DropdownMenuItem>
               ))}
           </DropdownMenuContent>

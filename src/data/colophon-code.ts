@@ -359,3 +359,32 @@ await expect(count).toHaveAccessibleName(/^120 minutes/)
 await page.clock.runFor("00:21")
 await expect(count).toHaveAccessibleName(/^119 minutes/)`,
 }
+
+export const conventions: Example = {
+  file: "src/lib/locale.ts",
+  lang: "ts",
+  code: `export function weekStartsOn(tag: string): WeekDay {
+  const l = locale(tag) as LocaleWithWeek
+  const info = l.getWeekInfo?.() ?? l.weekInfo
+  // Intl counts 1 for Monday to 7 for Sunday.
+  if (info) return (info.firstDay % 7) as WeekDay
+  // Firefox has no week info: a short table of regions, else Monday.
+  const region = l.maximize().region ?? ""
+  if (SUNDAY.has(region)) return 0
+  if (SATURDAY.has(region)) return 6
+  return 1
+}
+
+export function hourCycle(tag: string): HourCycle {
+  const { hourCycle: cycle } = new Intl.DateTimeFormat(locale(tag).baseName, {
+    hour: "numeric",
+  }).resolvedOptions()
+  return cycle === "h11" || cycle === "h12" ? 12 : 24
+}
+
+/** The browser's locale when it's English, else British English. */
+export function displayLocale(tag: string): string {
+  const l = locale(tag)
+  return l.language === "en" ? l.baseName : "en-GB"
+}`,
+}

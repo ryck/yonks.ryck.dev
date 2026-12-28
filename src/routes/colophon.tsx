@@ -46,6 +46,7 @@ const toc: TableOfContentsItem[] = [
   { id: "counting", title: "Counting, with date-fns", depth: 3 },
   { id: "milestones", title: "Milestones", depth: 3 },
   { id: "two-zones", title: "Tested in two zones", depth: 3 },
+  { id: "conventions", title: "Your conventions", depth: 3 },
   { id: "ticking", title: "Ticking on the minute", depth: 3 },
   { id: "cards", title: "The cards", depth: 2 },
   { id: "colour", title: "Any colour, readable", depth: 3 },
@@ -246,6 +247,25 @@ function Colophon() {
                 zone, the phone run in the other.
               </P>
               <Code example={code.twoZones} />
+            </Sub>
+            <Sub id="conventions" title="Your conventions">
+              <P>
+                The calendar starts its week, and the clock counts its hours, as
+                your browser’s language and region do: Monday and 24 hours in
+                the UK, Sunday and am/pm in the US, Saturday in Egypt. The site
+                is in English, so a French browser gets French conventions, with
+                Monday first and a 24-hour clock, but English month names; an
+                English one gets its own spelling of dates, “Mar 15” or “15
+                Mar”.
+              </P>
+              <P>
+                <C>Intl.Locale</C> knows each region’s first day, except in
+                Firefox, which gets a short table instead. The prerendered page
+                can’t know any of this, so it assumes British conventions until
+                hydration, through <C>useSyncExternalStore</C>, and the two
+                renders match.
+              </P>
+              <Code example={code.conventions} />
             </Sub>
             <Sub id="ticking" title="Ticking on the minute">
               <P>
