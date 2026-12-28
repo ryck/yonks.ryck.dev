@@ -495,7 +495,7 @@ function Sub({
 }) {
   return (
     <>
-      <h3 id={id} className="mt-10 font-heading text-lg font-semibold">
+      <h3 id={id} className="mt-10 font-heading text-lg font-semibold text-primary">
         {title}
       </h3>
       {children}
