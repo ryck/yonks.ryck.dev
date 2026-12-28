@@ -51,6 +51,8 @@ async function save(name, png) {
 /** A page in a theme, with `seed` events in storage (or none). */
 async function open(theme, { seed = false, phone = false } = {}) {
   const context = await browser.newContext({
+    // British formats, as the e2e tests pin: 24 hours, day before month.
+    locale: "en-GB",
     viewport: phone
       ? { width: 390, height: 844 }
       : { width: 1120, height: 760 },
@@ -121,10 +123,6 @@ for (const theme of ["light", "dark"]) {
   await page.getByRole("button", { name: /^New/ }).first().click()
   const dialog = page.getByRole("dialog")
   await dialog.getByLabel("Title").fill("Launch party")
-  await dialog
-    .getByLabel("Custom colour")
-    .fill("#e0533d")
-    .catch(() => {})
   await page.waitForTimeout(400)
   await save(`dialog-${theme}`, await dialog.screenshot())
   await page.context().close()
