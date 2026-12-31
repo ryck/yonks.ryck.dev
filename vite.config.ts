@@ -8,6 +8,8 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 
+import { RENDER_404 } from "./src/lib/render-404.ts"
+
 import {
   EMOJIBASE_FILES,
   EMOJIBASE_URL,
@@ -98,6 +100,15 @@ const config = defineConfig({
         { path: "/suggestions" },
         { path: "/colophon" },
         { path: "/changelog" },
+        // The 404 page, rendered at a missing address, as 404.html, which
+        // Vercel serves for missing addresses: see src/server.ts
+        {
+          path: "/404",
+          prerender: {
+            outputPath: "/404.html",
+            headers: { [RENDER_404]: "1" },
+          },
+        },
       ],
     }),
     viteReact(),

@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/react"
 
 import appCss from "@/styles/globals.css?url"
 
-import { NotFound } from "@/components/not-found"
+import { NotFound, notFoundMeta } from "@/components/not-found"
 import { KeyboardShortcutsProvider } from "@/components/keyboard-shortcuts"
 import { Toaster } from "@/components/ui/sonner"
 import { themeScript } from "@/components/theme-toggle"
@@ -15,7 +15,7 @@ import { hasEventsScript } from "@/lib/store"
 const SW_SCRIPT = `if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")})`
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -38,6 +38,9 @@ export const Route = createRootRoute({
       { property: "og:video:width", content: "1200" },
       { property: "og:video:height", content: "630" },
       { name: "theme-color", content: "#0a0a0a" },
+      // Nothing but the root matched: the address is missing. Later
+      // entries win, so this replaces the title
+      ...(matches.length === 1 ? notFoundMeta : []),
     ],
     links: [
       { rel: "stylesheet", href: appCss },
