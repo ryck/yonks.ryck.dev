@@ -22,6 +22,9 @@ async function seed(page: Page, titles: string[]) {
     )
   }, titles)
   await page.reload()
+  // The events come from storage, so they show once the app has started,
+  // and its shortcuts with it: before then, a key press goes nowhere
+  await expect(page.getByText(titles[0]!).first()).toBeVisible()
 }
 
 const NINE = [
